@@ -57,7 +57,7 @@ export function withRenderPicker(
 
 /* --- Route Handler dev : lit/écrit render-picker.config.json à la racine ---
  * Installer côté app : `app/api/render-picker/route.ts` →
- *   export { GET, POST } from "@antone-br/render-picker/next";
+ *   export { GET, POST } from "@antone-io/render-picker/next";
  */
 
 const CONFIG_PATH = "render-picker.config.json";

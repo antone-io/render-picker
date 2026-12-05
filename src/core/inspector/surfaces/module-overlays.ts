@@ -10,6 +10,7 @@ import {
 import { OVERLAY_Z } from "../constants/picker";
 import { resolveAdminDir } from "../../dev/admin-config";
 import { resolveProjectRoot } from "../../dev/project-root";
+import { resolveRoute } from "../../route";
 import {
   cmsEditUrl,
   findModuleForElement,
@@ -122,7 +123,7 @@ export function resolveModuleContextFor(
   if (!entry) return null;
   return {
     modulePath: resolveModulePaths(entry),
-    getModulesTree: () => moduleTreeMarkdown(entries, window.location.pathname),
+    getModulesTree: () => moduleTreeMarkdown(entries, resolveRoute(undefined, window.location)),
   };
 }
 
@@ -219,7 +220,7 @@ export function initModuleOverlaySurface(): () => void {
         target,
         { x: e.clientX, y: e.clientY },
         resolveModulePaths(entry),
-        () => moduleTreeMarkdown(entriesAtClick, window.location.pathname),
+        () => moduleTreeMarkdown(entriesAtClick, resolveRoute(undefined, window.location)),
       );
     }
   };

@@ -12,7 +12,7 @@ export type ResolvedPosition = {
  * `enrichResult` depuis les attributs `data-component`/`data-source`.
  */
 export interface PickResult {
-  /** Route courante (`pathname`). */
+  /** Route courante : `pathname` + query string (`search`), sans le hash. */
   route: string;
   /** XPath de l'élément. */
   xpath: string;

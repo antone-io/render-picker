@@ -147,7 +147,7 @@ export function keyMatches(choice: KeyChoice, key: string): boolean {
 
 const STORAGE_KEY = "render-picker:settings";
 
-/** Route API dev (handlers `GET`/`POST` de `@antone-br/render-picker/next`). */
+/** Route API dev (handlers `GET`/`POST` de `@antone-io/render-picker/next`). */
 /** Route dev du package (config + ouverture dans l'IDE) : `app/api/render-picker/route.ts`. */
 export const ROUTE_ENDPOINT = "/api/render-picker";
 const ENDPOINT = ROUTE_ENDPOINT;
@@ -291,7 +291,7 @@ function warnNoRoute(detail: string): void {
   warnedNoRoute = true;
   console.warn(
     `[render-picker] render-picker.config.json non écrit (POST ${ENDPOINT} → ${detail}). ` +
-      `Ajoute app/api/render-picker/route.ts : export { GET, POST } from "@antone-br/render-picker/next".`,
+      `Ajoute app/api/render-picker/route.ts : export { GET, POST } from "@antone-io/render-picker/next".`,
   );
 }
 

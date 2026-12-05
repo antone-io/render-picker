@@ -228,7 +228,7 @@ describe("extractDirectSources (frames Webpack dev)", () => {
 
   it("ignore les frames node_modules (pas de préfixe src/ ou app/)", () => {
     const out = extractDirectSources(
-      "at X (webpack-internal:///(app-pages-browser)/./node_modules/@antone-br/render-picker/dist/chunk.js:1:1)",
+      "at X (webpack-internal:///(app-pages-browser)/./node_modules/@antone-io/render-picker/dist/chunk.js:1:1)",
     );
     expect(out).toEqual([]);
   });

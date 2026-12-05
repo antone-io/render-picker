@@ -15,6 +15,7 @@ import {
 import { elementText, formatHtml, formatResult, formatResults } from "../../../src/core/format";
 import { tooltipClasses } from "../../../src/core/inspector/surfaces/tooltip";
 import { enrichResult } from "../../../src/core/source/enrich";
+import { resolveRoute } from "../../../src/core/route";
 import type { RenderPickerSettings } from "../../../src/core/settings";
 import { loadPanelState, savePanelState } from "../../../src/core/devpanel/panel-state";
 import { DevPanel } from "../../../src/ui/dev-panel/dev-panel";
@@ -172,7 +173,7 @@ export function ExtensionRoot({
           onPickElement={(el) => {
             copy(
               formatResult(
-                enrichResult(pickResultFromElement(el, window.location.pathname ?? "/")),
+                enrichResult(pickResultFromElement(el, resolveRoute(undefined, window.location))),
               ),
             );
             showToast("Copié ✓");

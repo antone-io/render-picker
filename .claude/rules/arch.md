@@ -1,7 +1,7 @@
 # render-picker — Architecture & Conventions
 
 > Règles structurelles, stack, découpage en couches, checklist de fin de tâche.
-> Lib npm (`@antone-br/render-picker`) + extension Chrome (`extension/`). Pas d'application Next.
+> Lib npm (`@antone-io/render-picker`) + extension Chrome (`extension/`). Pas d'application Next.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "name": "@antone-br/render-picker",
+  "name": "@antone-io/render-picker",
   "version": "0.3.1",
   "description": "Dev-only toolkit for Next.js/React 19 and PrestaShop/Smarty: pick any element to copy its route, XPath, CSS selector, React component or .tpl template and source file:line, plus Ctrl+click to open the source in VS Code.",
   "keywords": [
@@ -73,7 +73,7 @@
     "prepublishOnly": "npm run typecheck && npm run test && npm run build",
     "release:staging": "npm version prerelease --preid=staging -m \"chore(release): %s\" && npm publish --tag staging && git push --follow-tags",
     "release:latest": "npm version patch -m \"chore(release): %s\" && npm publish && git push --follow-tags",
-    "release:promote": "npm dist-tag add @antone-br/render-picker@$npm_package_version latest",
+    "release:promote": "npm dist-tag add @antone-io/render-picker@$npm_package_version latest",
     "ext:build": "node extension/build.mjs",
     "ext:watch": "node extension/build.mjs --watch",
     "build:standalone": "node scripts/build-standalone.mjs",

@@ -34,7 +34,7 @@ included), and merges that into the pick output.
 ## Install
 
 ```bash
-npm install @antone-br/render-picker
+npm install @antone-io/render-picker
 ```
 
 ## Setup (Next.js App Router)
@@ -42,7 +42,7 @@ npm install @antone-br/render-picker
 **1. `next.config.mjs`** — exposes the absolute project root to the client, dev only:
 
 ```js
-import { withRenderPicker } from "@antone-br/render-picker/next";
+import { withRenderPicker } from "@antone-io/render-picker/next";
 
 export default withRenderPicker({
   // your config
@@ -52,7 +52,7 @@ export default withRenderPicker({
 **2. `src/instrumentation-client.ts`** — DOM annotation, Ctrl+click → your editor, console hush:
 
 ```ts
-import { initRenderPicker } from "@antone-br/render-picker/client";
+import { initRenderPicker } from "@antone-io/render-picker/client";
 
 initRenderPicker();
 ```
@@ -63,7 +63,7 @@ initRenderPicker();
 "use client";
 
 import { usePathname } from "next/navigation";
-import { RenderPickerButton } from "@antone-br/render-picker/react";
+import { RenderPickerButton } from "@antone-io/render-picker/react";
 
 export function DevRenderPicker() {
   const pathname = usePathname();
@@ -138,11 +138,11 @@ Returns a function that removes every listener, observer and console patch.
 
 ### `<RenderPickerButton>`
 
-Props: `pathname`, `color`, `hotkey` (default `"shift shift"` — double-tap Shift), `multi`
+Props: `pathname` (copied route; the page query string `location.search` is appended when it has no `?`, the hash is dropped), `color`, `hotkey` (default `"shift shift"` — double-tap Shift), `multi`
 (default `true`), `onPick`, `onPickMany`. Custom `onPick` / `onPickMany` receive the
 already-enriched results and the formatted text. The copied text and the button tooltip use the
 `[renderPicker]` prefix; `formatResult` / `formatResults` (and the `useRenderPicker` hook) are
-exported from `@antone-br/render-picker/react` to build the same text or wire your own trigger.
+exported from `@antone-io/render-picker/react` to build the same text or wire your own trigger.
 
 ### `withRenderPicker(nextConfig)`
 
@@ -186,7 +186,7 @@ needed (the dev route reads the file from disk).
 
 ```ts
 // app/api/render-picker/route.ts
-export { GET, POST } from "@antone-br/render-picker/next";
+export { GET, POST } from "@antone-io/render-picker/next";
 ```
 
 ```json
@@ -241,7 +241,7 @@ The fallback URI only works if the OS knows the scheme (VS Code / Cursor install
 JetBrains needs Toolbox) — the route avoids that. An unknown value in `render-picker.config.json`
 falls back to VS Code.
 
-### Lower-level exports (`@antone-br/render-picker/client`)
+### Lower-level exports (`@antone-io/render-picker/client`)
 
 `enrichResult`, `findPickedElement`, `annotate`, `annotateTree`, `componentInfo`,
 `initComponentAnnotator`, `initClickToSource`, `buildVscodeUri`, `buildEditorUri`, `EDITORS`, `hushConsoleNoise`,

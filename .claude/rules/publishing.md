@@ -2,7 +2,7 @@
 
 ## Contenu publié
 
-- Nom npm : `@antone-br/render-picker` (scopé). `publishConfig.access: public` obligatoire, sinon npm le publie en privé (payant).
+- Nom npm : `@antone-io/render-picker` (scopé). `publishConfig.access: public` obligatoire, sinon npm le publie en privé (payant).
 - Le champ `files` de `package.json` limite le paquet à `dist/`, `README.md`, `LICENSE`. Le reste (tests, `.claude/`, config) ne part pas sur npm.
 - Vérifier avant chaque publication : `npm pack --dry-run`.
 

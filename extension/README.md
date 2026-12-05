@@ -55,7 +55,7 @@ src/
 
 ## Désactivation auto
 
-Si l'app utilise déjà le **package npm** `@antone-br/render-picker` (il pose `data-render-picker`
+Si l'app utilise déjà le **package npm** `@antone-io/render-picker` (il pose `data-render-picker`
 sur `<html>`), l'extension **reste inactive** — pas de double picker. Si le package s'initialise
 après le chargement, l'extension se démonte dès l'apparition du marqueur.
 

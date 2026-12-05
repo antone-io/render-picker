@@ -43,7 +43,7 @@ const ARMED_WINDOW_KEY = "__renderPickerArmed";
  * Backé par `window`, PAS une simple variable de module : le package expose 4 entrées
  * indépendantes (`.`/`client`/`react`/`next`, voir `package.json#exports`), chacune
  * bundlée séparément (`tsup`, builds CJS surtout — pas de chunk partagé entre entrées
- * CJS). Une app qui importe À LA FOIS `@antone-br/render-picker/client`
+ * CJS). Une app qui importe À LA FOIS `@antone-io/render-picker/client`
  * (`initRenderPicker`, pose `initClickToSource`) ET `/react` (`RenderPickerButton`,
  * l'inspecteur qui arme/désarme) — cas réel : renderflow — se retrouve avec 2 COPIES de
  * ce module, chacune avec sa propre variable `{ value: false }` : `activate()` armerait

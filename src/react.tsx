@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { elementText, formatHtml, formatResult, formatResults } from "./core/format";
+import { resolveRoute } from "./core/route";
 import {
   initSettingsRefresh,
   loadSettings,
@@ -70,7 +71,7 @@ function copy(text: string): void {
 
 /** Props de `RenderPickerButton`. */
 export interface RenderPickerButtonProps {
-  /** Route copiée. Défaut : `window.location.pathname`. */
+  /** Route copiée, complétée par `window.location.search` si elle n'a pas de `?` (hash exclu). Défaut : `window.location.pathname`. */
   pathname?: string;
   /** Raccourci d'armement. Défaut : `"shift shift"`. */
   hotkey?: string | string[] | false;
@@ -271,7 +272,7 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
               icon: <CrosshairIcon color="#d4d4d8" />,
               onClick: () => {
                 if (!contextMenu) return;
-                const route = pathname ?? window.location.pathname ?? "/";
+                const route = resolveRoute(pathname, window.location);
                 const enriched = enrichResult(pickResultFromElement(contextMenu.el, route));
                 copy(formatResult(enriched));
                 showToast("Copié ✓");
@@ -605,7 +606,7 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
         <SearchPopover
           onClose={() => setSearchOpen(false)}
           onPickElement={(el) => {
-            const route = pathname ?? window.location.pathname ?? "/";
+            const route = resolveRoute(pathname, window.location);
             const enriched = enrichResult(pickResultFromElement(el, route));
             copy(formatResult(enriched));
             showToast("Copié ✓");

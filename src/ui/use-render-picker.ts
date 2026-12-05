@@ -4,12 +4,13 @@ import { createHotkeyMatcher } from "../core/inspector/hotkey";
 import { createInspector } from "../core/inspector/inspector";
 import { createKeyCommandMatcher } from "../core/inspector/key-command";
 import { onDisarmRequest, setInspected } from "../core/devpanel/inspected";
+import { resolveRoute } from "../core/route";
 import { DEFAULT_SETTINGS, type RenderPickerSettings } from "../core/settings";
 import type { LayoutOverlays, PickResult } from "../core/types";
 
 /** Options du hook `useRenderPicker`. */
 export interface UseRenderPickerOptions {
-  /** Route copiée. Défaut : `window.location.pathname`. */
+  /** Route copiée, complétée par `window.location.search` si elle n'a pas de `?` (hash exclu). Défaut : `window.location.pathname`. */
   pathname?: string;
   /** Raccourci d'armement. Défaut : `"shift shift"` (double-tap Maj). */
   hotkey?: string | string[] | false;
@@ -177,7 +178,7 @@ export function useRenderPicker(options: UseRenderPickerOptions): {
       onContextMenu: (el, pos) => optsRef.current.onContextMenu?.(el, pos),
       onHover: (el) => setInspected(el),
       onCancel: () => setActive(false),
-      getRoute: () => optsRef.current.pathname ?? window.location.pathname ?? "/",
+      getRoute: () => resolveRoute(optsRef.current.pathname, window.location),
       multi: optsRef.current.multi,
       getOverlays: () =>
         optsRef.current.overlays ?? { padding: false, gap: false, margin: false },
