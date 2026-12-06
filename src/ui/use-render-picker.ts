@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { CONTEXT_MENU_OPEN } from "../core/inspector/constants/behavior";
 import { createHotkeyMatcher } from "../core/inspector/hotkey";
 import { createInspector } from "../core/inspector/inspector";
 import { createKeyCommandMatcher } from "../core/inspector/key-command";
@@ -117,7 +118,9 @@ export function useRenderPicker(options: UseRenderPickerOptions): {
     const searchMatcher = createKeyCommandMatcher();
     const onKeyDown = (e: KeyboardEvent) => {
       // Échap désarme toujours (chemin React fiable, indépendant de l'inspecteur).
+      // Menu contextuel ouvert : Échap ne ferme que le menu (son propre listener).
       if (e.key === "Escape") {
+        if (CONTEXT_MENU_OPEN.value) return;
         setActive(false);
         return;
       }

@@ -1,4 +1,4 @@
-# render-picker — extension Chrome (MV3)
+# render-picker — extension Chrome et Firefox (MV3)
 
 Version extension du picker : marche sur n'importe quelle app **Next.js lancée en dev local**,
 sans l'installer dans le projet. Réutilise le moteur maison de `../src`.
@@ -6,16 +6,25 @@ sans l'installer dans le projet. Réutilise le moteur maison de `../src`.
 ## Fonctions
 
 - Survol → overlay + tooltip (**classes CSS** de l'élément) ; clic → copie **route + XPath + CSS + composant React + `fichier:ligne`**.
-- Clic droit → **menu contextuel** : copier le HTML, le rendu (HTML autoportant), les classes ou le XPath.
+- Clic droit → **menu contextuel** (le même que le paquet npm) : copier le HTML, le rendu (HTML autoportant), les classes, le texte ou le XPath ; masquer l'élément.
 - Maj+clic → sélection multiple, Entrée valide.
 - Barre de paramètres : commandes remappables (persistées via `chrome.storage.sync`).
 - `Maj Maj` ou l'**icône de la barre d'outils** arme/désarme le picker.
 - Pas d'ouverture VS Code dans l'extension (feature réservée au package npm).
+- Pas de prompt dans l'onglet Console : l'extension n'utilise pas `eval` (interdit par les stores).
+- Outils PrestaShop absents : le module PrestaShop charge le paquet npm, et l'extension se
+  désactive alors d'elle-même (voir « Désactivation auto »).
 - **Ctrl + F F** → recherche d'éléments (tag, classe, sélecteur), même picker désarmé.
+  - Clic sur un élément de la page : ses classes deviennent la requête (`.card.b`).
+  - Bouton **⋯** d'une ligne (ou clic droit) : menu de copie (contexte, texte, sélecteur, HTML, rendu, classes, XPath).
+  - Échap ferme d'abord le menu, puis la recherche.
 - **Ctrl + i** (sur l'élément survolé) → **panneau d'inspection** flottant (déplaçable/redimensionnable),
   ouvert sur l'onglet **HTML** (arbre DOM live, élément révélé). Onglets Console / Network capturés
   en MAIN world, streamés au content via `postMessage`. Chaque requête Network est **dépliable**
   (headers / payload / response / initiator ; corps texte capé ~10k).
+- **Surfaces déplaçables** : bouton du haut, barre du bas et recherche se glissent par leur poignée
+  (6 points). Un encart pointillé montre la place d'origine : lâcher dessus remet la surface à sa
+  place. Le panneau se glisse librement par son en-tête (sans encart ni retour à l'origine). Position mémorisée (`localStorage` de la page), gardée dans la fenêtre.
 
 ## Installation (dev, non empaquetée)
 
@@ -28,6 +37,11 @@ npm run ext:build          # → extension/dist/
 2. **Charger l'extension non empaquetée** → sélectionner `extension/dist/`.
 3. (Optionnel) **page d'options** → régler les commandes par défaut.
 
+Firefox (140 ou plus) :
+
+1. `about:debugging#/runtime/this-firefox` → **Charger un module complémentaire temporaire**.
+2. Choisir `extension/dist-firefox/manifest.json`.
+
 ## Publication (Chrome Web Store)
 
 ```bash
@@ -39,6 +53,20 @@ npm run ext:zip            # build + extension/render-picker-extension-<version>
 - Textes du store, justification des permissions, questionnaire « data usage », visuels : [`store-listing.md`](store-listing.md).
 - Politique de confidentialité : [`PRIVACY.md`](PRIVACY.md).
 
+## Publication (Firefox, addons.mozilla.org)
+
+```bash
+npm run ext:zip:firefox    # build + extension/render-picker-extension-firefox-<version>.zip
+```
+
+- Même code que Chrome. Seul le manifest change (généré par `build.mjs` dans `dist-firefox/`) :
+  `background.scripts`, `options_ui`, id `render-picker@antone-io`, aucune donnée collectée.
+- Firefox 140 minimum (142 sur Android).
+- Les scripts sont bundlés et minifiés : AMO demande les **sources** (archive du repo) et la
+  commande de build (`npm ci && npm run ext:build`).
+- `npx web-ext lint --source-dir extension/dist-firefox` : 0 erreur. Les avertissements
+  `innerHTML` viennent de React et du formatage HTML (parsing inerte dans un `<template>`).
+
 ## Structure des sources
 
 ```
@@ -47,7 +75,7 @@ src/
     content.tsx     orchestration : inject MAIN world, storage, montage UI, messaging
     main-world.ts   annotation fibers (injecté en MAIN world)
     options.tsx     monte <OptionsPage/>
-    background.ts   service worker : icône → toggle
+    background.ts   service worker (Chrome) / script d'arrière-plan (Firefox) : icône → toggle
   ui/
     root.tsx        ExtensionRoot (bouton + barre + inspecteur via useRenderPicker)
     options-page.tsx OptionsPage (commandes par défaut)

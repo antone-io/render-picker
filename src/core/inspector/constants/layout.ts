@@ -30,3 +30,56 @@ export const MODULE_OVERLAY_LABEL_BG = "rgba(217,119,6,0.95)";
 export const CMS_OVERLAY_BORDER = "1px solid rgba(13,148,136,0.9)";
 export const CMS_OVERLAY_BG = "rgba(13,148,136,0.08)";
 export const CMS_OVERLAY_LABEL_BG = "rgba(13,148,136,0.95)";
+
+/**
+ * Contrôles flottants déplaçables : cadre (bouton du haut, barre des paramètres,
+ * recherche) et bouton icône `subtle` taille `sm`. Valeurs en px.
+ */
+
+/** Hauteur du cadre du bouton du haut. */
+export const CONTROL_HEIGHT = 36;
+
+/** Padding intérieur du cadre. */
+export const CONTROL_PADDING = 4;
+
+/** Espace entre les éléments du cadre. */
+export const CONTROL_GAP = 4;
+
+/** Rayon du cadre (et de son encart d'origine). */
+export const CONTROL_RADIUS = 8;
+
+/** Distance entre le bouton du haut et les bords de la fenêtre. */
+export const CONTROL_INSET = 8;
+
+/** Hauteur du séparateur vertical après la poignée. */
+export const CONTROL_DIVIDER_HEIGHT = 16;
+
+/** Côté d'un bouton icône (`sm`). */
+export const ICON_BUTTON_SIZE = 24;
+
+/** Rayon d'un bouton icône. */
+export const ICON_BUTTON_RADIUS = 4;
+
+/** Côté de l'icône dans un bouton icône. */
+export const ICON_BUTTON_ICON_SIZE = 14;
+
+/** Échelle d'un bouton icône pressé. */
+export const ICON_BUTTON_PRESSED_SCALE = 0.9;
+
+/** Recherche (Ctrl + F F) : largeur fixe du bloc. */
+export const SEARCH_WIDTH = 360;
+
+/** Recherche : distance au bas de la fenêtre (au-dessus de la barre du bas). */
+export const SEARCH_BOTTOM = 70;
+
+/** Recherche : hauteur max de la liste des résultats (défilement au-delà). */
+export const SEARCH_LIST_MAX_HEIGHT = 224;
+
+/** Recherche : hauteur d'une ligne de résultat. */
+export const SEARCH_ROW_HEIGHT = 28;
+
+/** Recherche : taille du texte de saisie. */
+export const SEARCH_INPUT_FONT_SIZE = 13;
+
+/** Recherche : taille du texte des résultats et du compteur. */
+export const SEARCH_META_FONT_SIZE = 11;

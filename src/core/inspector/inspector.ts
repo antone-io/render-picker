@@ -51,7 +51,10 @@ class Inspector {
   private moveFrame = 0;
   /** Dernière position mousemove reçue, traitée une fois par frame. */
   private pendingMove: { x: number; y: number } | null = null;
-  /** Mode recherche actif : pas de rect de survol (les rects de recherche prennent le relais). */
+  /**
+   * Mode recherche actif : le survol continue (il montre ce que le clic visera), mais les
+   * gestes de picking passent la main à la recherche (`core/search/page-click.ts`).
+   */
   private searchMode = false;
   /** Matcher de la commande clavier « inspect » (modificateur + touche, simple/double-tap). */
   private inspectMatcher = createKeyCommandMatcher();
@@ -291,10 +294,9 @@ class Inspector {
 
   // --- Handlers (arrow = identité stable pour add/remove) -------------------
 
-  /** Active/désactive le mode recherche : fige le rect de survol de l'inspecteur. */
+  /** Active/désactive le mode recherche : survol inchangé, picking désactivé. */
   setSearchMode(on: boolean): void {
     this.searchMode = on;
-    if (on) this.hideHover();
   }
 
   /** Coalesce le traitement mousemove à une fois par frame (jusqu'à 60-120 events/s
@@ -316,11 +318,6 @@ class Inspector {
     const pending = this.pendingMove;
     if (!pending) return;
     const { x, y } = pending;
-    if (this.searchMode) {
-      this.lastTarget = null;
-      this.hideHover();
-      return;
-    }
     // Menu contextuel ouvert : survol figé sur l'élément du menu (le curseur
     // peut aller sur le menu sans perdre le rect ; le scroll le recolle).
     if (CONTEXT_MENU_OPEN.value) return;
@@ -373,8 +370,8 @@ class Inspector {
   }
 
   private onPress = (e: Event): void => {
-    // Mode recherche exclusif : les gestes de picking sont désactivés ; un clic
-    // hors de l'UI de recherche la fermera (handler doc-level du popover).
+    // Mode recherche exclusif : les gestes de picking sont désactivés, la recherche
+    // les prend en charge (`initSearchPageClick`, même hit-test que le survol).
     if (this.searchMode) return;
     // Menu contextuel ouvert : ce geste ne fait que le fermer — pas de pick
     // (le prochain clic, menu fermé, pickera normalement).
@@ -477,7 +474,8 @@ class Inspector {
       this.finishMulti();
       return;
     }
-    if (keyMatches(cmds.cancel, e.key)) {
+    // Menu contextuel ouvert : la touche ne ferme que le menu (pas de désarmement).
+    if (keyMatches(cmds.cancel, e.key) && !CONTEXT_MENU_OPEN.value) {
       e.preventDefault();
       e.stopPropagation();
       this.deactivate();
@@ -520,7 +518,7 @@ class Inspector {
 
   /** Repositionne instantanément (sans glisse) le survol sur `lastTarget`. */
   private refreshHover(): void {
-    if (!this.active || !this.hovering || this.searchMode || !this.lastTarget) return;
+    if (!this.active || !this.hovering || !this.lastTarget) return;
     if (!this.lastTarget.isConnected) {
       this.lastTarget = null;
       this.hideHover();

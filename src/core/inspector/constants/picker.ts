@@ -9,6 +9,9 @@ export const ACCENT = "#3b82f6";
 /** z-index des surfaces flottantes de l'inspecteur. */
 export const OVERLAY_Z = 2147482000;
 
+/** z-index des surbrillances de recherche : sous l'overlay de survol, qui reste visible par-dessus. */
+export const HIGHLIGHT_Z = OVERLAY_Z - 1;
+
 /** z-index des surfaces React (bouton, barre, dropdown, toast) — au-dessus de l'overlay. */
 export const UI_Z = 2147483000;
 

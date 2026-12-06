@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PICKER_ARMED } from "../../src/core/inspector/constants/behavior";
-import { buildVscodeUri, initClickToSource } from "../../src/core/dev/click-to-source";
+import { buildVscodeUri, canOpenInEditor, initClickToSource } from "../../src/core/dev/click-to-source";
 import { DEFAULT_SETTINGS } from "../../src/core/settings";
 
 describe("buildVscodeUri", () => {
@@ -141,6 +141,34 @@ describe("initClickToSource", () => {
     await flush();
 
     expect(href).toContain("src/a.tsx:3");
+  });
+
+  it("picker armé : vise l'élément du hit-test (le plus profond, à travers les surbrillances)", async () => {
+    const outer = document.createElement("div");
+    outer.setAttribute("data-source", "src/outer.tsx:1");
+    const inner = document.createElement("span");
+    inner.setAttribute("data-source", "src/inner.tsx:2");
+    outer.appendChild(inner);
+    document.body.appendChild(outer);
+
+    let href = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      function (this: HTMLAnchorElement) {
+        href = this.href;
+      },
+    );
+    document.elementFromPoint = () => inner;
+
+    PICKER_ARMED.value = true;
+    stop = initClickToSource("C:/proj");
+    // Event reçu par le parent (ex. rect de surbrillance au-dessus), cible = l'enfant.
+    outer.dispatchEvent(
+      new MouseEvent("pointerdown", { altKey: true, button: 0, bubbles: true }),
+    );
+    await flush();
+    delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+
+    expect(href).toContain("src/inner.tsx:2");
   });
 
   it("Ctrl+clic SANS picker armé → n'ouvre rien (usage réservée au picker armé)", async () => {
@@ -332,5 +360,17 @@ describe("initClickToSource", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(href).toBe("vscode://file/C:/proj/src/a.tsx:3");
+  });
+
+  it("canOpenInEditor : vrai pendant l'init, faux après le dispose ou sans racine", () => {
+    expect(canOpenInEditor()).toBe(false);
+    stop = initClickToSource("C:/proj", undefined, false);
+    expect(canOpenInEditor()).toBe(true);
+    stop();
+    stop = () => {};
+    expect(canOpenInEditor()).toBe(false);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    stop = initClickToSource(null);
+    expect(canOpenInEditor()).toBe(false);
   });
 });

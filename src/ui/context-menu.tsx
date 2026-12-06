@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FC, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FC,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 
 import { CONTEXT_MENU_OPEN } from "../core/inspector/constants/behavior";
 import { UI_Z } from "../core/inspector/constants/picker";
@@ -58,6 +66,9 @@ export interface ContextMenuProps {
   at: ContextMenuState | null;
   onClose: () => void;
   items: ContextMenuItem[];
+  /** Attribut posé en plus sur le panneau et le flyout (ex. `data-rp-search-ui` : le menu
+   * compte comme UI de la recherche, un clic dedans ne la ferme pas). */
+  attr?: string;
 }
 
 const PANEL_W = 200;
@@ -81,7 +92,12 @@ interface AnchorShift {
  * puis ancré à `at.el` : au scroll / resize il suit l'élément (comme le rect
  * de survol). Clic hors / Échap = fermer (le reste de l'app continue de vivre).
  */
-export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
+export const ContextMenu: FC<ContextMenuProps> = ({
+  at,
+  onClose,
+  items,
+  attr,
+}) => {
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -140,7 +156,8 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
     return () => {
       window.removeEventListener("scroll", onChange, true);
       window.removeEventListener("resize", onChange);
-      if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+      if (frame && typeof cancelAnimationFrame === "function")
+        cancelAnimationFrame(frame);
     };
   }, [at]);
 
@@ -211,6 +228,8 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
 
   if (!at) return null;
 
+  const extra = attr ? { [attr]: "" } : {};
+
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   // Clamp viewport sur la position d'ouverture seulement : ensuite le menu
@@ -231,11 +250,14 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
   // Flyout à droite par défaut ; bascule à gauche s'il déborderait du viewport.
   const submenuOnLeft = left + PANEL_W + SUBMENU_GAP + SUBMENU_W > vw - 8;
 
-  return (
+  // Portal vers `document.body` : un parent avec `translate` / `transform` (panneau ou
+  // recherche déplacés) deviendrait le repère du `position: fixed` et décalerait le menu.
+  return createPortal(
     <div
       ref={ref}
       data-pathpicker-ignore=""
       data-rp-contextmenu=""
+      {...extra}
       style={{
         position: "fixed",
         left,
@@ -291,18 +313,32 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
               opacity: item.disabled ? 0.4 : 1,
             }}
           >
-            {item.icon && <span style={{ flexShrink: 0, display: "block" }}>{item.icon}</span>}
-            <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-              <span style={{ fontSize: 11, fontWeight: 500, whiteSpace: "nowrap" }}>
+            {item.icon && (
+              <span style={{ flexShrink: 0, display: "block" }}>
+                {item.icon}
+              </span>
+            )}
+            <span
+              style={{ display: "flex", flexDirection: "column", minWidth: 0 }}
+            >
+              <span
+                style={{ fontSize: 11, fontWeight: 500, whiteSpace: "nowrap" }}
+              >
                 {item.label}
               </span>
               {item.description && (
-                <span style={{ fontSize: 10, color: MUTED, marginTop: 1 }}>{item.description}</span>
+                <span style={{ fontSize: 10, color: MUTED, marginTop: 1 }}>
+                  {item.description}
+                </span>
               )}
             </span>
             {item.info && (
               <span
-                style={{ marginLeft: "auto", alignSelf: "center", display: "flex" }}
+                style={{
+                  marginLeft: "auto",
+                  alignSelf: "center",
+                  display: "flex",
+                }}
                 // L'ⓘ n'est qu'informatif : ne pas déclencher le onClick de la ligne.
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
@@ -313,8 +349,17 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
               </span>
             )}
             {item.submenu && (
-              <span style={{ marginLeft: "auto", alignSelf: "center", display: "flex" }}>
-                <ChevronIcon dir={submenuOnLeft ? "left" : "right"} color={MUTED} />
+              <span
+                style={{
+                  marginLeft: "auto",
+                  alignSelf: "center",
+                  display: "flex",
+                }}
+              >
+                <ChevronIcon
+                  dir={submenuOnLeft ? "left" : "right"}
+                  color={MUTED}
+                />
               </span>
             )}
           </button>
@@ -323,6 +368,7 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
             <div
               data-pathpicker-ignore=""
               data-rp-contextmenu=""
+              {...extra}
               onMouseEnter={() => openSubmenu(i)}
               onMouseLeave={() => scheduleCloseSubmenu(i)}
               style={{
@@ -372,7 +418,11 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {sub.icon && <span style={{ flexShrink: 0, display: "block" }}>{sub.icon}</span>}
+                  {sub.icon && (
+                    <span style={{ flexShrink: 0, display: "block" }}>
+                      {sub.icon}
+                    </span>
+                  )}
                   {sub.label}
                 </button>
               ))}
@@ -380,6 +430,7 @@ export const ContextMenu: FC<ContextMenuProps> = ({ at, onClose, items }) => {
           )}
         </div>
       ))}
-    </div>
+    </div>,
+    document.body,
   );
 };

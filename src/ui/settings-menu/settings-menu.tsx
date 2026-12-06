@@ -1,7 +1,10 @@
 import { useEffect, useRef, type FC } from "react";
 
 import { CARD_SHADOW, ELEVATED_BG } from "../../core/inspector/constants/theme";
-import { DEFAULT_SETTINGS, type RenderPickerSettings } from "../../core/settings";
+import {
+  DEFAULT_SETTINGS,
+  type RenderPickerSettings,
+} from "../../core/settings";
 import {
   ARM_OPTIONS,
   CANCEL_KEY_OPTIONS,
@@ -25,8 +28,9 @@ export interface SettingsMenuProps {
   /** Afficher les commandes VS Code (source/usage). Défaut : `true`. */
   showVsCode?: boolean;
   /** Rectangles permanents sur les modules PrestaShop (nom + durée, Ctrl+clic). */
-  showModuleOverlay: boolean;
-  onChangeShowModuleOverlay: (next: boolean) => void;
+  showModuleOverlay?: boolean;
+  /** Absent : la ligne « Rectangles modules PrestaShop » est masquée (page non PrestaShop). */
+  onChangeShowModuleOverlay?: (next: boolean) => void;
 }
 
 /**
@@ -145,10 +149,22 @@ export const SettingsMenu: FC<SettingsMenuProps> = ({
           />
         </div>
 
-        <GestureRow label="Copier l'élément" cmdKey="copy" icon={<CopyIcon />} commands={commands} onChange={onChangeCommands} />
+        <GestureRow
+          label="Copier l'élément"
+          cmdKey="copy"
+          icon={<CopyIcon />}
+          commands={commands}
+          onChange={onChangeCommands}
+        />
         {/* `copyHtml` (clic droit) n'est plus affiché : il ouvre le menu contextuel
             (Copier le HTML / le rendu / les classes / le XPath). Toujours lu depuis la config. */}
-        <GestureRow label="Sélection multiple" cmdKey="multi" icon={<MultiIcon />} commands={commands} onChange={onChangeCommands} />
+        <GestureRow
+          label="Sélection multiple"
+          cmdKey="multi"
+          icon={<MultiIcon />}
+          commands={commands}
+          onChange={onChangeCommands}
+        />
         {showVsCode && (
           <div style={rowStyle}>
             <span
@@ -173,27 +189,79 @@ export const SettingsMenu: FC<SettingsMenuProps> = ({
           </div>
         )}
         {showVsCode && (
-          <GestureRow label="Ouvrir le composant (global)" cmdKey="source" icon={<VsCodeIcon />} commands={commands} onChange={onChangeCommands} />
+          <GestureRow
+            label="Ouvrir le composant (global)"
+            cmdKey="source"
+            icon={<VsCodeIcon />}
+            commands={commands}
+            onChange={onChangeCommands}
+          />
         )}
         {showVsCode && (
-          <GestureRow label="Ouvrir le composant (local)" cmdKey="usage" icon={<VsCodeIcon />} commands={commands} onChange={onChangeCommands} />
+          <GestureRow
+            label="Ouvrir le composant (local)"
+            cmdKey="usage"
+            icon={<VsCodeIcon />}
+            commands={commands}
+            onChange={onChangeCommands}
+          />
         )}
 
-        <div style={{ height: 1, background: "rgba(255,255,255,0.08)", margin: "4px 8px" }} />
-
-        <KeyRow label="Valider la sélection" cmdKey="confirm" options={CONFIRM_KEY_OPTIONS} commands={commands} onChange={onChangeCommands} />
-        <KeyRow label="Annuler / désarmer" cmdKey="cancel" options={CANCEL_KEY_OPTIONS} commands={commands} onChange={onChangeCommands} />
-        <KeyGestureRow label="Rechercher" cmdKey="search" keyOptions={SEARCH_KEY_OPTIONS} commands={commands} onChange={onChangeCommands} />
-        <KeyGestureRow label="Ouvrir l'inspecteur" cmdKey="inspect" keyOptions={INSPECT_OPTIONS} commands={commands} onChange={onChangeCommands} />
-
-        <div style={{ height: 1, background: "rgba(255,255,255,0.08)", margin: "4px 8px" }} />
-
-        <ToggleRow
-          label="Rectangles modules PrestaShop"
-          checked={showModuleOverlay}
-          defaultChecked={DEFAULT_SETTINGS.showModuleOverlay}
-          onChange={onChangeShowModuleOverlay}
+        <div
+          style={{
+            height: 1,
+            background: "rgba(255,255,255,0.08)",
+            margin: "4px 8px",
+          }}
         />
+
+        <KeyRow
+          label="Valider la sélection"
+          cmdKey="confirm"
+          options={CONFIRM_KEY_OPTIONS}
+          commands={commands}
+          onChange={onChangeCommands}
+        />
+        <KeyRow
+          label="Annuler / désarmer"
+          cmdKey="cancel"
+          options={CANCEL_KEY_OPTIONS}
+          commands={commands}
+          onChange={onChangeCommands}
+        />
+        <KeyGestureRow
+          label="Rechercher"
+          cmdKey="search"
+          keyOptions={SEARCH_KEY_OPTIONS}
+          commands={commands}
+          onChange={onChangeCommands}
+        />
+        <KeyGestureRow
+          label="Ouvrir l'inspecteur"
+          cmdKey="inspect"
+          keyOptions={INSPECT_OPTIONS}
+          commands={commands}
+          onChange={onChangeCommands}
+        />
+
+        {onChangeShowModuleOverlay && (
+          <>
+            <div
+              style={{
+                height: 1,
+                background: "rgba(255,255,255,0.08)",
+                margin: "4px 8px",
+              }}
+            />
+
+            <ToggleRow
+              label="Rectangles modules PrestaShop"
+              checked={showModuleOverlay ?? DEFAULT_SETTINGS.showModuleOverlay}
+              defaultChecked={DEFAULT_SETTINGS.showModuleOverlay}
+              onChange={onChangeShowModuleOverlay}
+            />
+          </>
+        )}
       </div>
     </div>
   );

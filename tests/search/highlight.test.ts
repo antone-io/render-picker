@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { HIGHLIGHT_Z, OVERLAY_Z } from "../../src/core/inspector/constants/picker";
 import { createSearchHighlight } from "../../src/core/search/highlight";
 
 const RECT_SELECTOR = "[data-pathpicker-ignore] > [data-rp-search-ui]";
@@ -17,7 +18,7 @@ function makeEl(): HTMLElement {
 }
 
 describe("createSearchHighlight", () => {
-  it("attache une couche fixe ignorée par le picker (z OVERLAY_Z)", () => {
+  it("attache une couche fixe ignorée par le picker", () => {
     const hl = createSearchHighlight();
     const layer = document.querySelector<HTMLElement>("[data-pathpicker-ignore]");
     expect(layer).not.toBeNull();
@@ -25,22 +26,6 @@ describe("createSearchHighlight", () => {
     expect(layer!.style.zIndex).toBeTruthy();
     hl.destroy();
     expect(document.querySelector("[data-pathpicker-ignore]")).toBeNull();
-  });
-
-  it("sans callback : rects non-interactifs (pointer-events none)", () => {
-    const hl = createSearchHighlight();
-    hl.update([makeEl()]);
-    const rect = document.querySelector<HTMLElement>(RECT_SELECTOR)!;
-    expect(rect.style.pointerEvents).toBe("none");
-    hl.destroy();
-  });
-
-  it("avec callback : rects cliquables (pointer-events auto)", () => {
-    const hl = createSearchHighlight({ onPick: () => {} });
-    hl.update([makeEl()]);
-    const rect = document.querySelector<HTMLElement>(RECT_SELECTOR)!;
-    expect(rect.style.pointerEvents).toBe("auto");
-    hl.destroy();
   });
 
   it("update : un rect par résultat, style de survol (fond translucide)", () => {
@@ -127,68 +112,6 @@ describe("createSearchHighlight", () => {
     hl.destroy();
   });
 
-  it("clic sur un rect → callback onPick (côté appelant)", () => {
-    const picks: HTMLElement[] = [];
-    const hl = createSearchHighlight({ onPick: (el) => picks.push(el) });
-    const el = makeEl();
-    hl.update([el]);
-
-    const rectEl = document.querySelector<HTMLElement>(RECT_SELECTOR)!;
-    rectEl.onclick?.(new MouseEvent("click") as unknown as PointerEvent);
-
-    expect(picks).toHaveLength(1);
-    expect(picks[0]).toBe(el);
-    hl.destroy();
-  });
-
-  it("clic droit sur un rect → crée un menu contextuel (el + pos)", () => {
-    const menus: [HTMLElement, { x: number; y: number }][] = [];
-    const hl = createSearchHighlight({
-      onContextMenu: (el, pos) => menus.push([el, pos]),
-    });
-    const el = makeEl();
-    hl.update([el]);
-
-    const rectEl = document.querySelector<HTMLElement>(RECT_SELECTOR)!;
-    rectEl.oncontextmenu?.(
-      new MouseEvent("contextmenu", { clientX: 40, clientY: 60 }) as unknown as PointerEvent,
-    );
-
-    expect(menus).toHaveLength(1);
-    expect(menus[0]![0]).toBe(el);
-    expect(menus[0]![1]).toEqual({ x: 40, y: 60 });
-    hl.destroy();
-  });
-
-  it("Ctrl+Alt+clic sur rect → onVscode (source), pas de pick ; Alt → usage", () => {
-    const opens: [HTMLElement, string][] = [];
-    const picks: HTMLElement[] = [];
-    const hl = createSearchHighlight({
-      onPick: (el) => picks.push(el),
-      onVscode: (el, action) => {
-        opens.push([el, action]);
-        return true;
-      },
-    });
-    const el = makeEl();
-    hl.update([el]);
-
-    const rectEl = document.querySelector<HTMLElement>(RECT_SELECTOR)!;
-    rectEl.onclick?.(
-      new MouseEvent("click", { ctrlKey: true }) as unknown as PointerEvent,
-    );
-    rectEl.onclick?.(
-      new MouseEvent("click", { altKey: true }) as unknown as PointerEvent,
-    );
-
-    expect(opens).toEqual([
-      [el, "usage"], // usage prioritaire (Ctrl)
-      [el, "source"],
-    ]);
-    expect(picks).toHaveLength(0);
-    hl.destroy();
-  });
-
   it("destroy : arrête la boucle rAF (plus de redraw)", async () => {
     const rafSpy = vi.spyOn(window, "requestAnimationFrame");
     const hl = createSearchHighlight();
@@ -199,32 +122,41 @@ describe("createSearchHighlight", () => {
     expect(rafSpy.mock.calls.length).toBe(atDestroy);
   });
 
-  it("hover d'un rect → tooltip : composant + métriques + dims", () => {
+  it("rects jamais interactifs : le pointeur les traverse, pas de tooltip propre", () => {
     const hl = createSearchHighlight();
-    const el = makeEl();
-    el.setAttribute("data-component", "Card");
-    el.style.padding = "4px";
-    Object.defineProperty(el, "getBoundingClientRect", {
-      value: () => ({ top: 0, left: 0, right: 120, bottom: 20, width: 120, height: 20 }),
-      configurable: true,
-    });
-    hl.update([el]);
-
+    hl.update([makeEl(), makeEl()]);
     const layer = document.querySelector<HTMLElement>("[data-pathpicker-ignore]")!;
-    const tooltip = layer.firstElementChild as HTMLElement;
+    const rects = Array.from(document.querySelectorAll<HTMLElement>(RECT_SELECTOR));
+    expect(rects.every((r) => r.style.pointerEvents === "none")).toBe(true);
+    // Que des rects dans la couche : la tooltip est celle du survol de l'inspecteur.
+    expect(layer.children).toHaveLength(2);
+    hl.destroy();
+  });
 
-    expect(tooltip.style.display).toBe("none");
+  it("couche sous l'overlay de survol de l'inspecteur (HIGHLIGHT_Z < OVERLAY_Z)", () => {
+    const hl = createSearchHighlight();
+    const layer = document.querySelector<HTMLElement>("[data-pathpicker-ignore]")!;
+    expect(Number(layer.style.zIndex)).toBe(HIGHLIGHT_Z);
+    expect(HIGHLIGHT_Z).toBeLessThan(OVERLAY_Z);
+    hl.destroy();
+  });
 
-    const rectEl = document.querySelector<HTMLElement>(RECT_SELECTOR)!;
-    rectEl.onmouseenter?.(new MouseEvent("mouseenter"));
-    expect(rectEl.style.background).toBe("rgba(59, 130, 246, 0.24)");
-    expect(tooltip.style.display).toBe("flex");
-    // Dims = badge dimensions (le label composants dépend des fibers React, absentes en jsdom).
-    const badge = tooltip.children[tooltip.children.length - 1] as HTMLElement;
-    expect(badge.textContent).toContain("120×20");
-
-    rectEl.onmouseleave?.(new MouseEvent("mouseleave"));
-    expect(tooltip.style.display).toBe("none");
+  it("covers : vrai sur un rect visible seulement (filtre et clear compris)", () => {
+    const hl = createSearchHighlight();
+    const a = makeEl();
+    const b = makeEl();
+    a.getBoundingClientRect = () =>
+      ({ top: 0, left: 0, right: 100, bottom: 50, width: 100, height: 50 }) as DOMRect;
+    b.getBoundingClientRect = () =>
+      ({ top: 200, left: 0, right: 100, bottom: 250, width: 100, height: 50 }) as DOMRect;
+    hl.update([a, b]);
+    expect(hl.covers(10, 10)).toBe(true);
+    expect(hl.covers(10, 210)).toBe(true);
+    expect(hl.covers(10, 120)).toBe(false);
+    hl.setFilter([0]);
+    expect(hl.covers(10, 210)).toBe(false);
+    hl.clear();
+    expect(hl.covers(10, 10)).toBe(false);
     hl.destroy();
   });
 });

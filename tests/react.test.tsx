@@ -26,11 +26,16 @@ import {
   formatResults,
 } from "../src/react";
 import type { PickResult } from "../src/core/types";
-import { addRequest, clearLogs, clearRequests } from "../src/core/devpanel/store";
+import {
+  addRequest,
+  clearLogs,
+  clearRequests,
+} from "../src/core/devpanel/store";
 import { resetSettingsRouteCache } from "../src/core/settings";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 const result: PickResult = {
   route: "/",
@@ -84,7 +89,10 @@ describe("formatResult / formatResults", () => {
   });
 
   it("multi : en-tête + Page partagée + un bloc par élément", () => {
-    const text = formatResults([result, { ...result, xpath: "/html/body/nav" }]);
+    const text = formatResults([
+      result,
+      { ...result, xpath: "/html/body/nav" },
+    ]);
     expect(text.startsWith("[renderPicker] 2 elements\nPage: /")).toBe(true);
     expect(text).toContain("#1");
     expect(text).toContain("#2");
@@ -109,7 +117,9 @@ describe("elementText", () => {
   it("compacte les espaces et trim", async () => {
     const { elementText } = await import("../src/core/format");
     document.body.innerHTML = `<div>  Bonjour\n  le   monde  </div>`;
-    expect(elementText(document.querySelector("div")!)).toBe("Bonjour le monde");
+    expect(elementText(document.querySelector("div")!)).toBe(
+      "Bonjour le monde",
+    );
   });
 
   it("null si vide", async () => {
@@ -131,7 +141,9 @@ describe("formatHtml", () => {
   it("indente, inline le texte simple, void sans fermeture", () => {
     const out = formatHtml(`<div class="a"><span>x</span><img src="y"></div>`);
     expect(out).toBe(
-      ['<div class="a">', '  <span>x</span>', '  <img src="y">', "</div>"].join("\n"),
+      ['<div class="a">', "  <span>x</span>", '  <img src="y">', "</div>"].join(
+        "\n",
+      ),
     );
   });
 
@@ -143,6 +155,12 @@ describe("formatHtml", () => {
     expect(out).toContain("<clipPath");
     expect(out).not.toContain("<lineargradient");
     expect(out).not.toContain("<clippath");
+  });
+
+  it("garde un fragment de tableau (`<tr>` seul)", () => {
+    expect(formatHtml("<tr><td>a</td></tr>")).toBe(
+      ["<tr>", "  <td>a</td>", "</tr>"].join("\n"),
+    );
   });
 
   it("ignore le texte whitespace-only entre balises", () => {
@@ -174,6 +192,39 @@ describe("RenderPickerButton", () => {
     act(() => root.unmount());
   });
 
+  it("poignées de déplacement : bouton du haut, barre du bas, recherche", () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => root.render(<RenderPickerButton pathname="/" />));
+
+    const handles = () =>
+      Array.from(document.querySelectorAll("[data-rp-move-handle]"));
+    expect(handles()).toHaveLength(1);
+    expect(handles()[0]?.closest("[data-rp-toolbar]")).not.toBeNull();
+
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
+    );
+    expect(captured).not.toBeNull();
+    expect(handles()).toHaveLength(2);
+
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-search]")
+        ?.click(),
+    );
+    expect(handles()).toHaveLength(3);
+    for (const h of handles()) {
+      expect(h.getAttribute("aria-label")).toBe("Déplacer");
+      expect(h.closest("[data-pathpicker-ignore]")).not.toBeNull();
+    }
+
+    act(() => root.unmount());
+  });
+
   it("onInspect ouvre le panneau (Console/Network)", () => {
     const el = document.createElement("div");
     document.body.appendChild(el);
@@ -183,7 +234,9 @@ describe("RenderPickerButton", () => {
     const root = createRoot(container);
     act(() => root.render(<RenderPickerButton pathname="/" />));
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
 
     act(() => captured?.onInspect?.(el));
@@ -213,9 +266,15 @@ describe("RenderPickerButton", () => {
     const root = createRoot(container);
     act(() => root.render(<RenderPickerButton pathname="/" />));
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
 
     // Onglet Network
     const netTab = Array.from(document.querySelectorAll("button")).find((b) =>
@@ -242,9 +301,15 @@ describe("RenderPickerButton", () => {
     const root = createRoot(container);
     act(() => root.render(<RenderPickerButton pathname="/" />));
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
 
     expect(document.body.textContent).toContain("Console");
     expect(document.body.textContent).toContain("Network");
@@ -257,9 +322,13 @@ describe("RenderPickerButton", () => {
     document.body.appendChild(container);
     const root = createRoot(container);
     act(() => root.render(<RenderPickerButton pathname="/" />));
-    expect(document.documentElement.getAttribute("data-render-picker")).toBe("npm");
+    expect(document.documentElement.getAttribute("data-render-picker")).toBe(
+      "npm",
+    );
     act(() => root.unmount());
-    expect(document.documentElement.hasAttribute("data-render-picker")).toBe(false);
+    expect(document.documentElement.hasAttribute("data-render-picker")).toBe(
+      false,
+    );
   });
 
   it("l'icône paramètre ouvre le dropdown des commandes (plus de toggles overlay)", () => {
@@ -274,7 +343,9 @@ describe("RenderPickerButton", () => {
     );
     act(() => btn?.click());
 
-    const gear = document.querySelector<HTMLButtonElement>("button[data-rp-gear]");
+    const gear = document.querySelector<HTMLButtonElement>(
+      "button[data-rp-gear]",
+    );
     expect(gear).not.toBeNull();
     act(() => gear?.click());
 
@@ -302,21 +373,33 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-gear]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-gear]")
+        ?.click(),
+    );
 
-    const editorBtn = document.querySelector<HTMLButtonElement>("button[aria-label='Éditeur']")!;
+    const editorBtn = document.querySelector<HTMLButtonElement>(
+      "button[aria-label='Éditeur']",
+    )!;
     expect(editorBtn).not.toBeNull();
     expect(editorBtn.textContent).toContain("VS Code");
 
     act(() => editorBtn.click());
-    const options = Array.from(document.querySelectorAll<HTMLButtonElement>("[role='option']"));
+    const options = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[role='option']"),
+    );
     expect(options).toHaveLength(10);
 
     act(() => options.find((o) => o.textContent === "WebStorm")!.click());
     expect(editorBtn.textContent).toContain("WebStorm");
-    expect(JSON.parse(window.localStorage.getItem("render-picker:settings")!)).toEqual({
+    expect(
+      JSON.parse(window.localStorage.getItem("render-picker:settings")!),
+    ).toEqual({
       commands: { editor: "webstorm" },
     });
 
@@ -336,7 +419,9 @@ describe("RenderPickerButton", () => {
     );
     act(() => btn?.click());
 
-    const loupe = document.querySelector<HTMLButtonElement>("button[data-rp-search]");
+    const loupe = document.querySelector<HTMLButtonElement>(
+      "button[data-rp-search]",
+    );
     expect(loupe?.getAttribute("aria-expanded")).toBe("false");
     act(() => loupe?.click());
     expect(loupe?.getAttribute("aria-expanded")).toBe("true");
@@ -380,7 +465,9 @@ describe("RenderPickerButton", () => {
     );
     act(() => btn?.click());
 
-    const panelBtn = document.querySelector<HTMLButtonElement>("button[data-rp-panel]");
+    const panelBtn = document.querySelector<HTMLButtonElement>(
+      "button[data-rp-panel]",
+    );
 
     act(() => panelBtn?.click());
     expect(loadPanelState().open).toBe(true);
@@ -400,9 +487,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
     // Onglet Console actif (bouton dont le texte commence par « Console »).
     const consoleTab = Array.from(
       document.querySelectorAll<HTMLButtonElement>("button"),
@@ -424,7 +517,9 @@ describe("RenderPickerButton", () => {
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     act(() => {
-      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
     });
 
     expect(logSpy).toHaveBeenCalledWith("› 2 + 3");
@@ -443,9 +538,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
     const htmlTab = Array.from(
       document.querySelectorAll<HTMLButtonElement>("button"),
     ).find((b) => b.textContent === "HTML");
@@ -463,7 +564,7 @@ describe("RenderPickerButton", () => {
   it("onglet HTML : survol inspecteur révèle le nœud (déplie ancêtres + la div visée)", () => {
     window.localStorage.clear();
     const nested = document.createElement("section");
-    nested.innerHTML = '<article><b>x</b></article>';
+    nested.innerHTML = "<article><b>x</b></article>";
     document.body.appendChild(nested);
     const deep = nested.querySelector("article")!;
 
@@ -473,9 +574,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
     act(() =>
       Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
         .find((b) => b.textContent === "HTML")
@@ -483,7 +590,9 @@ describe("RenderPickerButton", () => {
     );
 
     const tagShown = (t: string) =>
-      Array.from(document.querySelectorAll("span")).some((s) => s.textContent === t);
+      Array.from(document.querySelectorAll("span")).some(
+        (s) => s.textContent === t,
+      );
 
     // Replié par défaut (section non dépliée) → article invisible.
     expect(tagShown("article")).toBe(false);
@@ -511,17 +620,26 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
     const tab = (label: string) =>
       Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
-        (b) => b.textContent === label || b.textContent?.startsWith(`${label} (`),
+        (b) =>
+          b.textContent === label || b.textContent?.startsWith(`${label} (`),
       );
     act(() => tab("HTML")?.click());
 
     const articleShown = () =>
-      Array.from(document.querySelectorAll("span")).some((s) => s.textContent === "article");
+      Array.from(document.querySelectorAll("span")).some(
+        (s) => s.textContent === "article",
+      );
 
     act(() => captured?.onHover?.(deep));
     expect(articleShown()).toBe(true); // révélé
@@ -543,9 +661,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
     act(() =>
       Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
         .find((b) => b.textContent === "HTML")
@@ -562,7 +686,11 @@ describe("RenderPickerButton", () => {
     expect(document.querySelector("button[data-rp-gear]")).not.toBeNull(); // reste armé
 
     // Clic ailleurs (hors ligne) → désélection.
-    act(() => document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
+    act(() =>
+      document.body.dispatchEvent(
+        new MouseEvent("pointerdown", { bubbles: true }),
+      ),
+    );
     expect(row.style.background).toBe("transparent");
 
     act(() => root.unmount());
@@ -580,9 +708,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-panel]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-panel]")
+        ?.click(),
+    );
     act(() =>
       Array.from(document.querySelectorAll<HTMLButtonElement>("button"))
         .find((b) => b.textContent === "HTML")
@@ -590,11 +724,15 @@ describe("RenderPickerButton", () => {
     );
 
     const row = document.querySelector<HTMLElement>("[data-rp-tree-row]")!;
-    act(() => row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true })));
+    act(() =>
+      row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true })),
+    );
 
     const cm = document.querySelector("[data-rp-contextmenu]");
     expect(cm).not.toBeNull();
-    const labels = Array.from(cm!.querySelectorAll("button")).map((b) => b.textContent);
+    const labels = Array.from(cm!.querySelectorAll("button")).map(
+      (b) => b.textContent,
+    );
     expect(labels).toEqual([
       "Copier le HTML",
       "Copier le rendu",
@@ -618,7 +756,7 @@ describe("RenderPickerButton", () => {
   it("Ctrl+I (inspect) panneau fermé → ouvre l'onglet HTML et révèle la div", () => {
     window.localStorage.clear();
     const nested = document.createElement("section");
-    nested.innerHTML = '<article>art</article>';
+    nested.innerHTML = "<article>art</article>";
     document.body.appendChild(nested);
     const deep = nested.querySelector("article")!;
 
@@ -628,10 +766,14 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
     const articleShown = () =>
-      Array.from(document.querySelectorAll("span")).some((s) => s.textContent === "article");
+      Array.from(document.querySelectorAll("span")).some(
+        (s) => s.textContent === "article",
+      );
 
     // Panneau HTML fermé → l'arbre n'est pas monté, `article` invisible.
     expect(articleShown()).toBe(false);
@@ -657,7 +799,9 @@ describe("RenderPickerButton", () => {
       "button[aria-label^='renderPicker']",
     );
     act(() => btn?.click());
-    act(() => captured?.onPickMany?.([result, { ...result, xpath: "/html/body/nav" }]));
+    act(() =>
+      captured?.onPickMany?.([result, { ...result, xpath: "/html/body/nav" }]),
+    );
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0]![0]).toContain("[renderPicker] 2 elements");
@@ -679,9 +823,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-gear]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-gear]")
+        ?.click(),
+    );
 
     // Ouvre le Select « modificateur » de la commande « Ouvrir la source ».
     const sel = document.querySelector<HTMLButtonElement>(
@@ -713,9 +863,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-gear]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-gear]")
+        ?.click(),
+    );
 
     const sel = () =>
       document.querySelector<HTMLButtonElement>(
@@ -749,9 +905,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     act(() =>
-      document.querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")?.click(),
+      document
+        .querySelector<HTMLButtonElement>("button[aria-label^='renderPicker']")
+        ?.click(),
     );
-    act(() => document.querySelector<HTMLButtonElement>("button[data-rp-gear]")?.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>("button[data-rp-gear]")
+        ?.click(),
+    );
 
     const byLabel = (l: string) =>
       document.querySelector<HTMLButtonElement>(`button[aria-label="${l}"]`);
@@ -761,7 +923,9 @@ describe("RenderPickerButton", () => {
     expect(byLabel("Rechercher — touche")?.textContent).toContain("F F");
 
     // inspect : défaut Ctrl + I (simple) → modificateur « Ctrl », touche « I ».
-    expect(byLabel("Ouvrir l'inspecteur — modificateur")?.textContent).toContain("Ctrl");
+    expect(
+      byLabel("Ouvrir l'inspecteur — modificateur")?.textContent,
+    ).toContain("Ctrl");
     const inspectKey = byLabel("Ouvrir l'inspecteur — touche");
     expect(inspectKey).not.toBeNull();
     expect(inspectKey?.textContent).toContain("I");
@@ -778,8 +942,15 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     const ctrlF = (timeStamp: number) => {
-      const e = new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true });
-      Object.defineProperty(e, "timeStamp", { value: timeStamp, configurable: true });
+      const e = new KeyboardEvent("keydown", {
+        key: "f",
+        ctrlKey: true,
+        bubbles: true,
+      });
+      Object.defineProperty(e, "timeStamp", {
+        value: timeStamp,
+        configurable: true,
+      });
       window.dispatchEvent(e);
     };
 
@@ -798,7 +969,7 @@ describe("RenderPickerButton", () => {
     act(() => root.unmount());
   });
 
-  it("la nav (1/1 + flèches) est une boîte séparée ; cliquer dedans ne ferme pas", () => {
+  it("Ctrl + F F : un seul bloc de recherche, flèches dans la ligne de saisie", () => {
     window.localStorage.clear();
     document.body.innerHTML = "";
     const container = document.createElement("div");
@@ -807,29 +978,36 @@ describe("RenderPickerButton", () => {
     act(() => root.render(<RenderPickerButton pathname="/" />));
 
     const ctrlF = (timeStamp: number) => {
-      const e = new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true });
-      Object.defineProperty(e, "timeStamp", { value: timeStamp, configurable: true });
+      const e = new KeyboardEvent("keydown", {
+        key: "f",
+        ctrlKey: true,
+        bubbles: true,
+      });
+      Object.defineProperty(e, "timeStamp", {
+        value: timeStamp,
+        configurable: true,
+      });
       window.dispatchEvent(e);
     };
     act(() => ctrlF(0));
     act(() => ctrlF(100));
 
-    // Boîte nav distincte de la carte popover, avec les deux flèches.
-    const prev = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Occurrence précédente"]',
-    );
+    const box = document.querySelector<HTMLElement>(
+      "[data-rp-search-popover]",
+    )!;
     const next = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Occurrence suivante"]',
     );
-    expect(prev).not.toBeNull();
+    // Flèches dans le même bloc que le champ (même ligne), plus de boîte séparée.
     expect(next).not.toBeNull();
-    // La nav est une boîte distincte (hors de la ligne input et de la liste de résultats).
-    expect(prev!.closest("[role='searchbox']")).toBeNull();
+    expect(next!.parentElement).toBe(
+      box.querySelector("[role='searchbox']")!.parentElement,
+    );
 
-    // Cliquer dans la nav ne ferme pas le popover (porte data-rp-search-ui).
+    // Cliquer dans le bloc ne ferme pas la recherche (porte data-rp-search-ui).
     act(() => {
-      prev!.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
-      prev!.click();
+      next!.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      next!.click();
     });
     expect(document.querySelector("[data-rp-search-popover]")).not.toBeNull();
 
@@ -853,7 +1031,9 @@ describe("Tooltip", () => {
     });
 
     // Monté : le contenu est dans le portal (document.body), opacité 0 au repos.
-    const portal = document.querySelector<HTMLElement>("[data-pathpicker-ignore]");
+    const portal = document.querySelector<HTMLElement>(
+      "[data-pathpicker-ignore]",
+    );
     expect(portal).not.toBeNull();
     expect(portal!.textContent).toContain("Aide reproductible");
     expect(portal!.style.opacity).toBe("0");
@@ -944,7 +1124,9 @@ describe("HtmlTree", () => {
 
     act(() => inspected.requestSelect(a));
     act(() => {
-      header.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+      header.dispatchEvent(
+        new MouseEvent("pointerdown", { bubbles: true, button: 0 }),
+      );
     });
     // Toujours sélectionné → le survol de la page ne pilote pas l'arbre.
     act(() => inspected.setInspected(deep));
@@ -957,7 +1139,9 @@ describe("HtmlTree", () => {
 
     act(() => inspected.requestSelect(a));
     act(() => {
-      document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+      document.body.dispatchEvent(
+        new MouseEvent("pointerdown", { bubbles: true, button: 0 }),
+      );
     });
     act(() => inspected.setInspected(deep));
     expect(shows("zzdeep")).toBe(true);
@@ -984,6 +1168,58 @@ describe("DevPanel", () => {
     act(() => root.unmount());
     host.remove();
   });
+
+  it("prompt de la console : seulement avec `onConsoleRun` (absent dans l'extension)", async () => {
+    const { DevPanel } = await import("../src/ui/dev-panel/dev-panel");
+    localStorage.clear();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const prompt = () => host.querySelector('input[aria-label="Console REPL"]');
+    const openConsole = () => {
+      const tab = Array.from(
+        host.querySelectorAll<HTMLButtonElement>("button"),
+      ).find((b) => b.textContent?.startsWith("Console"));
+      act(() => tab?.click());
+    };
+
+    act(() => root.render(<DevPanel onClose={() => {}} />));
+    openConsole();
+    expect(prompt()).toBeNull();
+
+    act(() =>
+      root.render(<DevPanel onClose={() => {}} onConsoleRun={() => {}} />),
+    );
+    openConsole();
+    expect(prompt()).not.toBeNull();
+
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  it("bouton « Vider » : seulement dans l'onglet Console", async () => {
+    const { DevPanel } = await import("../src/ui/dev-panel/dev-panel");
+    localStorage.clear();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(<DevPanel onClose={() => {}} />));
+
+    const clear = () => host.querySelector('button[aria-label="Vider"]');
+    const tab = (label: string) =>
+      Array.from(host.querySelectorAll("button")).find((b) =>
+        b.textContent?.startsWith(label),
+      )!;
+
+    expect(clear()).toBeNull(); // onglet HTML par défaut
+    act(() => tab("Console").click());
+    expect(clear()).not.toBeNull();
+    act(() => tab("Network").click());
+    expect(clear()).toBeNull();
+
+    act(() => root.unmount());
+    host.remove();
+  });
 });
 
 describe("ContextMenu", () => {
@@ -1004,7 +1240,12 @@ describe("ContextMenu", () => {
           at={{ el, x: 10, y: 10 }}
           onClose={() => {}}
           items={[
-            { label: "Copier le rendu", icon: <CopyIcon />, info: "Aide rendu", onClick: onA },
+            {
+              label: "Copier le rendu",
+              icon: <CopyIcon />,
+              info: "Aide rendu",
+              onClick: onA,
+            },
             { label: "Copier le XPath", onClick: onB },
           ]}
         />,
@@ -1042,7 +1283,13 @@ describe("ContextMenu", () => {
         <ContextMenu
           at={{ el, x: 0, y: 0 }}
           onClose={() => {}}
-          items={[{ label: "Copier le rendu", info: "Aide rendu autoportant", onClick: onA }]}
+          items={[
+            {
+              label: "Copier le rendu",
+              info: "Aide rendu autoportant",
+              onClick: onA,
+            },
+          ]}
         />,
       );
     });
@@ -1056,11 +1303,15 @@ describe("ContextMenu", () => {
 
     // L'ⓘ (svg du bouton) : survol → tooltip visible.
     const infoSvg = document.querySelector("[data-rp-contextmenu] button svg")!;
-    act(() => infoSvg.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
+    act(() =>
+      infoSvg.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
+    );
     expect(tip.style.opacity).toBe("1");
 
     // Clic sur l'ⓘ : stopPropagation → la copie (onClick ligne) ne part pas.
-    act(() => infoSvg.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    act(() =>
+      infoSvg.dispatchEvent(new MouseEvent("click", { bubbles: true })),
+    );
     expect(onA).not.toHaveBeenCalled();
 
     act(() => root.unmount());
@@ -1081,12 +1332,27 @@ describe("ContextMenu", () => {
     document.body.appendChild(el);
     let top = 150;
     vi.spyOn(el, "getBoundingClientRect").mockImplementation(
-      () => ({ top, left: 40, width: 100, height: 40, right: 140, bottom: top + 40, x: 40, y: top, toJSON: () => ({}) }) as DOMRect,
+      () =>
+        ({
+          top,
+          left: 40,
+          width: 100,
+          height: 40,
+          right: 140,
+          bottom: top + 40,
+          x: 40,
+          y: top,
+          toJSON: () => ({}),
+        }) as DOMRect,
     );
 
     act(() => {
       root.render(
-        <ContextMenu at={{ el, x: 100, y: 200 }} onClose={() => {}} items={[{ label: "A", onClick: () => {} }]} />,
+        <ContextMenu
+          at={{ el, x: 100, y: 200 }}
+          onClose={() => {}}
+          items={[{ label: "A", onClick: () => {} }]}
+        />,
       );
     });
     const panel = document.querySelector<HTMLElement>("[data-rp-contextmenu]")!;
@@ -1123,7 +1389,8 @@ describe("SitePlan", () => {
   const html: Record<string, string> = {
     "http://s.test/content/2-livraison": "",
     "http://s.test/content/1-a-propos": "",
-    "http://s.test/": "<!-- rp-module:cjhero::1:t/x.tpl:1 --><!-- rp-module:cjbrands::1:t/x.tpl:1 -->",
+    "http://s.test/":
+      "<!-- rp-module:cjhero::1:t/x.tpl:1 --><!-- rp-module:cjbrands::1:t/x.tpl:1 -->",
     "http://s.test/contact": "",
   };
 
@@ -1136,8 +1403,18 @@ describe("SitePlan", () => {
       "fetch",
       vi.fn(async (url: string): Promise<unknown> =>
         url === "/rp-pages"
-          ? { ok: true, status: 200, json: async () => index, text: async () => "" }
-          : { ok: true, status: 200, json: async () => null, text: async () => html[url] ?? "" },
+          ? {
+              ok: true,
+              status: 200,
+              json: async () => index,
+              text: async () => "",
+            }
+          : {
+              ok: true,
+              status: 200,
+              json: async () => null,
+              text: async () => html[url] ?? "",
+            },
       ),
     );
     const { SitePlan } = await import("../src/ui/site-plan/site-plan");
@@ -1150,10 +1427,9 @@ describe("SitePlan", () => {
     await flush();
 
     const dialog = document.querySelector("[role=dialog]")!;
-    const links = Array.from(dialog.querySelectorAll("li > div > a:first-child")).map((a) => [
-      a.textContent,
-      a.getAttribute("href"),
-    ]);
+    const links = Array.from(
+      dialog.querySelectorAll("li > div > a:first-child"),
+    ).map((a) => [a.textContent, a.getAttribute("href")]);
     expect(links).toEqual([
       ["À propos", "http://s.test/content/1-a-propos"],
       ["Livraison", "http://s.test/content/2-livraison"],
@@ -1165,12 +1441,16 @@ describe("SitePlan", () => {
     expect(pathLink.getAttribute("target")).toBe("_blank");
     expect(dialog.textContent).not.toContain("Contact");
 
-    const arbre = Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === "Arbre")!;
+    const arbre = Array.from(dialog.querySelectorAll("button")).find(
+      (b) => b.textContent === "Arbre",
+    )!;
     act(() => arbre.click());
     const treeText = dialog.textContent ?? "";
     expect(treeText).toContain("content");
     expect(treeText).toContain("1-a-propos");
-    expect(Array.from(dialog.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["Accueil", "À propos", "Livraison"]);
+    expect(
+      Array.from(dialog.querySelectorAll("a")).map((a) => a.textContent),
+    ).toEqual(["Accueil", "À propos", "Livraison"]);
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
@@ -1183,16 +1463,28 @@ describe("SitePlan", () => {
   });
 
   it("index indisponible → message d'erreur", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 404, json: async () => null, text: async () => "" })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 404,
+        json: async () => null,
+        text: async () => "",
+      })),
+    );
     const { SitePlan } = await import("../src/ui/site-plan/site-plan");
     const host = document.createElement("div");
     document.body.appendChild(host);
     const root = createRoot(host);
 
-    act(() => root.render(<SitePlan indexUrl="/rp-pages" onClose={() => {}} />));
+    act(() =>
+      root.render(<SitePlan indexUrl="/rp-pages" onClose={() => {}} />),
+    );
     await flush();
 
-    expect(document.querySelector("[role=dialog]")!.textContent).toContain("Liste des pages indisponible");
+    expect(document.querySelector("[role=dialog]")!.textContent).toContain(
+      "Liste des pages indisponible",
+    );
 
     act(() => root.unmount());
     host.remove();

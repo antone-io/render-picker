@@ -1,4 +1,5 @@
 import { PICKER_ARMED } from "../inspector/constants/behavior";
+import { resolveTarget } from "../inspector/hit-test";
 import { loadSettings, modifierMatches, ROUTE_ENDPOINT } from "../settings";
 import type { ClickTrigger, RenderPickerSettings } from "../settings";
 import { buildEditorUri, type EditorId } from "./editors";
@@ -76,6 +77,11 @@ export function vscodeActionFor(
   return null;
 }
 
+/** Ouverture éditeur disponible (resolver npm actif ; absent dans l'extension). */
+export function canOpenInEditor(): boolean {
+  return vscodeOpenRef !== null;
+}
+
 /**
  * Ouvre l'élément dans VS Code pour l'action donnée — `false` si le resolver
  * npm n'est pas actif (extension).
@@ -135,10 +141,14 @@ export function initClickToSource(
     return null;
   }
 
-  /** Ouvre la cible dans VS Code pour l'action résolue. */
+  /**
+   * Ouvre la cible dans VS Code pour l'action résolue. Picker armé : vise l'élément que
+   * montre son survol (même hit-test, à travers les surbrillances de recherche).
+   */
   function open(e: MouseEvent, action: "source" | "usage"): void {
-    const target = e.target as HTMLElement | null;
-    const el = target?.closest<HTMLElement>("[data-source]");
+    const hit = PICKER_ARMED.value ? resolveTarget(e.clientX, e.clientY) : null;
+    const target = (hit ?? e.target) as Element | null;
+    const el = target?.closest?.<HTMLElement>("[data-source]");
     if (!el) return;
     openEl(el, action);
     e.preventDefault();
@@ -215,5 +225,6 @@ export function initClickToSource(
       window.removeEventListener(type, swallow, { capture: true });
     }
     if (suppressTimer) clearTimeout(suppressTimer);
+    if (vscodeOpenRef === openEl) vscodeOpenRef = null;
   };
 }

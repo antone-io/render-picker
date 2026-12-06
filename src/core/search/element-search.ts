@@ -212,3 +212,29 @@ export function groupResults(
   // Tri : du plus court au plus long en classe (les éléments nus d'abord).
   return Array.from(byKey.values()).sort((a, b) => a.cls.length - b.cls.length);
 }
+
+/** Indice `i` ramené dans `[0, n)` (cyclage des occurrences, `i` négatif compris). */
+export function wrapIndex(i: number, n: number): number {
+  return n > 0 ? ((i % n) + n) % n : 0;
+}
+
+/**
+ * Compteur de la recherche : vide si la requête est vide, `"0"` sans résultat,
+ * sinon occurrence courante du groupe actif sur son total (`"3/12"`).
+ */
+export function searchCounter(query: string, group: SearchGroup | undefined, member: number): string {
+  if (query.trim() === "") return "";
+  if (!group || group.count === 0) return "0";
+  return `${wrapIndex(member, group.count) + 1}/${group.count}`;
+}
+
+/**
+ * Requête de recherche tirée d'un élément cliqué : toutes ses classes au format
+ * sélecteur (`.card.b`, tokens Tailwind échappés comme les suggestions), sinon son tag.
+ */
+export function classQueryOf(el: Element): string {
+  const raw = el.getAttribute("class"); // couvre SVG (className = objet)
+  const tokens = raw && raw.trim() ? raw.trim().split(/\s+/) : [];
+  if (tokens.length === 0) return el.tagName.toLowerCase();
+  return tokens.map((t) => `.${escapeClassToken(t)}`).join("");
+}

@@ -98,9 +98,11 @@ function printNode(node: Node, depth: number, indent: string): string {
  */
 export function formatHtml(html: string, indent = "  "): string {
   if (typeof document === "undefined") return html;
-  const container = document.createElement("div");
+  // `<template>` : contenu inerte (pas de chargement d'image ni de handler `onerror`
+  // exécuté au parsing) et fragments de tableau (`<tr>`, `<td>`) gardés tels quels.
+  const container = document.createElement("template");
   container.innerHTML = html.trim();
-  return Array.from(container.childNodes)
+  return Array.from(container.content.childNodes)
     .map((n) => printNode(n, 0, indent))
     .filter(Boolean)
     .join("\n");

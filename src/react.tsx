@@ -4,11 +4,10 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type FC,
 } from "react";
 
-import { elementText, formatHtml, formatResult, formatResults } from "./core/format";
+import { formatResult, formatResults } from "./core/format";
 import { resolveRoute } from "./core/route";
 import {
   initSettingsRefresh,
@@ -17,14 +16,14 @@ import {
   saveSettings,
 } from "./core/settings";
 import { enrichResult } from "./core/source/enrich";
+import { detectPrestaShop } from "./core/source/prestashop";
 import { resolvePagesUrl } from "./core/source/site-plan";
 import { pickResultFromElement } from "./core/search/element-search";
 import { startCapture } from "./core/devpanel/capture";
+import { runConsoleExpression } from "./core/devpanel/console-eval";
 import { loadPanelState, savePanelState } from "./core/devpanel/panel-state";
 import { setInspected } from "./core/devpanel/inspected";
 import { NPM_MARKER_ATTR } from "./core/inspector/constants/behavior";
-import { getXPath } from "./core/inspector/xpath";
-import { serializeWithComputedStyles } from "./core/computed-html";
 import { ACCENT, UI_Z } from "./core/inspector/constants/picker";
 import {
   initModuleOverlaySurface,
@@ -41,25 +40,28 @@ import { DevPanel } from "./ui/dev-panel/dev-panel";
 import { SearchPopover } from "./ui/search/popover";
 import { ContextMenu, type ContextMenuState } from "./ui/context-menu";
 import {
-  CodeIcon,
   CrosshairIcon,
   ExternalLinkIcon,
-  EyeIcon,
   FolderIcon,
   GitBranchIcon,
   HardDriveIcon,
   HookIcon,
   PackageIcon,
   TagIcon,
-  TrashIcon,
-  TypeIcon,
 } from "./ui/icons";
+import { PickerToolbar } from "./ui/picker-toolbar";
 import { SettingsBar } from "./ui/settings-bar";
+import { elementMenuItems } from "./ui/element-menu-items";
 import { SitePlan } from "./ui/site-plan/site-plan";
 import { useRenderPicker } from "./ui/use-render-picker";
 
 export type { PickResult } from "./core/types";
-export { OUTPUT_PREFIX, formatResult, formatResults, formatHtml } from "./core/format";
+export {
+  OUTPUT_PREFIX,
+  formatResult,
+  formatResults,
+  formatHtml,
+} from "./core/format";
 export {
   useRenderPicker,
   type UseRenderPickerOptions,
@@ -106,7 +108,6 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
   useRoute = true,
 }) => {
   const [toast, setToast] = useState<string | null>(null);
-  const [hovered, setHovered] = useState(false);
   const [hasSelection, setHasSelection] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sitePlanOpen, setSitePlanOpen] = useState(false);
@@ -115,6 +116,10 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [commands, setCommands] = useState(() => loadSettings().commands);
+  // Outils PrestaShop (rectangles des modules) : seulement sur une page PrestaShop.
+  const [isPrestaShop] = useState(
+    () => typeof window !== "undefined" && detectPrestaShop(window, document),
+  );
   const [showModuleOverlay, setShowModuleOverlay] = useState(
     () => loadSettings().showModuleOverlay,
   );
@@ -209,56 +214,44 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
 
   // Raccourci d'armement : prop explicite prioritaire, sinon réglage `commands.arm`.
   const effectiveHotkey =
-    hotkey !== undefined ? hotkey : commands.arm === "off" ? false : commands.arm;
+    hotkey !== undefined
+      ? hotkey
+      : commands.arm === "off"
+        ? false
+        : commands.arm;
 
-  const handleCopyHtml = useCallback(
-    (el: HTMLElement) => {
-      copy(formatHtml(el.outerHTML));
-      showToast("HTML copié ✓");
-    },
-    [showToast],
-  );
-
-  const handleCopyClasses = useCallback(
-    (el: HTMLElement) => {
-      const cls = (el.getAttribute("class") ?? "").trim().replace(/\s+/g, " ");
-      copy(cls);
-      showToast(cls ? "Classes copiées ✓" : "Aucune classe");
-    },
-    [showToast],
-  );
-
-  const { isActive, toggle, setSearchMode, disarm, getSelection } = useRenderPicker({
-    pathname,
-    hotkey: effectiveHotkey,
-    multi,
-    onPick: handlePick,
-    onPickMany: handlePickMany,
-    onContextMenu: (el, pos) => {
-      if (el instanceof HTMLElement) {
-        const moduleCtx = resolveModuleContextFor(el);
-        setContextMenu({
-          el,
-          x: pos.x,
-          y: pos.y,
-          modulePath: moduleCtx?.modulePath,
-          getModulesTree: moduleCtx?.getModulesTree,
-        });
-      }
-    },
-    onInspect: (el) => {
-      setInspected(el); // verrouille la cible du reveal (le picker se désarme → plus de survol)
-      savePanelState({ open: true, tab: "html" }); // écrit avant le montage → DevPanel démarre sur HTML
-      setPanelOpen(true);
-    },
-    onSearch: () => setSearchOpen((o) => !o),
-    // Overlays layout toujours actifs (plus de toggle).
-    overlays: { padding: true, gap: true, margin: true },
-    commands,
-    // L'inspecteur pilote directement l'état « sélection en cours » (fiable quel
-    // que soit le mode de clic — Maj ou clic simple accumulé).
-    onSelectionChange: (n) => setHasSelection(n > 0),
-  });
+  const { isActive, toggle, setSearchMode, disarm, getSelection } =
+    useRenderPicker({
+      pathname,
+      hotkey: effectiveHotkey,
+      multi,
+      onPick: handlePick,
+      onPickMany: handlePickMany,
+      onContextMenu: (el, pos) => {
+        if (el instanceof HTMLElement) {
+          const moduleCtx = resolveModuleContextFor(el);
+          setContextMenu({
+            el,
+            x: pos.x,
+            y: pos.y,
+            modulePath: moduleCtx?.modulePath,
+            getModulesTree: moduleCtx?.getModulesTree,
+          });
+        }
+      },
+      onInspect: (el) => {
+        setInspected(el); // verrouille la cible du reveal (le picker se désarme → plus de survol)
+        savePanelState({ open: true, tab: "html" }); // écrit avant le montage → DevPanel démarre sur HTML
+        setPanelOpen(true);
+      },
+      onSearch: () => setSearchOpen((o) => !o),
+      // Overlays layout toujours actifs (plus de toggle).
+      overlays: { padding: true, gap: true, margin: true },
+      commands,
+      // L'inspecteur pilote directement l'état « sélection en cours » (fiable quel
+      // que soit le mode de clic — Maj ou clic simple accumulé).
+      onSelectionChange: (n) => setHasSelection(n > 0),
+    });
 
   const closeContextMenu = useCallback(() => setContextMenu(null), []);
   const closeSitePlan = useCallback(() => setSitePlanOpen(false), []);
@@ -273,7 +266,9 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
               onClick: () => {
                 if (!contextMenu) return;
                 const route = resolveRoute(pathname, window.location);
-                const enriched = enrichResult(pickResultFromElement(contextMenu.el, route));
+                const enriched = enrichResult(
+                  pickResultFromElement(contextMenu.el, route),
+                );
                 copy(formatResult(enriched));
                 showToast("Copié ✓");
                 closeContextMenu();
@@ -383,102 +378,22 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
             },
           ]
         : []),
-      {
-        label: "Copier en HTML",
-        icon: <CodeIcon />,
-        onClick: () => {
-          if (!contextMenu) return;
-          const sel = getSelection();
-          const targets =
-            sel.length > 0 && sel.some((s) => s.contains(contextMenu.el))
-              ? sel
-              : [contextMenu.el];
-          const formatted = targets.map(
-            (el) => formatHtml((el as HTMLElement).outerHTML),
-          );
-          copy(formatted.join("\n\n"));
-          showToast(
-            targets.length > 1 ? `HTML copié ✓ · ${targets.length}` : "HTML copié ✓",
-          );
-          closeContextMenu();
-          disarm();
-        },
-      },
-      {
-        label: "Copier le rendu",
-        icon: <EyeIcon />,
-        info: "Permet de copier à l'identique l'UI d'un composant",
-        onClick: () => {
-          if (!contextMenu) return;
-          copy(serializeWithComputedStyles(contextMenu.el));
-          showToast("HTML reproductible copié ✓");
-          closeContextMenu();
-          disarm();
-        },
-      },
-      {
-        label: "Copier les classes",
-        icon: <TagIcon />,
-        onClick: () => {
-          if (!contextMenu) return;
-          const sel = getSelection();
-          const targets =
-            sel.length > 0 && sel.some((s) => s.contains(contextMenu.el))
-              ? sel
-              : [contextMenu.el];
-          const list = targets.map((el) => el.getAttribute("class") ?? "");
-          copy(list.join("\n\n"));
-          showToast(
-            list.some(Boolean)
-              ? targets.length > 1
-                ? `Classes copiées ✓ · ${targets.length}`
-                : "Classes copiées ✓"
-              : "Aucune classe",
-          );
-          closeContextMenu();
-          disarm();
-        },
-      },
-      {
-        label: "Copier le texte",
-        icon: <TypeIcon />,
-        onClick: () => {
-          if (!contextMenu) return;
-          const txt = elementText(contextMenu.el);
-          copy(txt ?? "");
-          showToast(txt ? "Texte copié ✓" : "Aucun texte");
-          closeContextMenu();
-          disarm();
-        },
-      },
-      {
-        label: "Copier le XPath",
-        icon: <GitBranchIcon />,
-        onClick: () => {
-          if (!contextMenu) return;
-          copy(getXPath(contextMenu.el));
-          showToast("XPath copié ✓");
-          closeContextMenu();
-          disarm();
-        },
-      },
-      {
-        label: "Supprimer l'élément",
-        icon: <TrashIcon />,
-        danger: true,
-        disabled: contextMenu?.el === document.body || contextMenu?.el === document.documentElement,
-        onClick: () => {
-          if (!contextMenu) return;
-          // `.remove()` est repris par le reconciler React de l'app hôte au prochain
-          // rendu (son état reste la source de vérité, il recrée le nœud) — un style
-          // forcé que React ne gère pas (`!important`) survit, contrairement au retrait.
-          contextMenu.el.style.setProperty("display", "none", "important");
-          closeContextMenu();
-          disarm();
-        },
-      },
+      ...(contextMenu
+        ? elementMenuItems(
+            contextMenu.el,
+            getSelection(),
+            (text, msg) => {
+              copy(text);
+              showToast(msg);
+            },
+            () => {
+              closeContextMenu();
+              disarm();
+            },
+          )
+        : []),
     ],
-    [contextMenu, closeContextMenu, handleCopyClasses, handleCopyHtml],
+    [contextMenu, closeContextMenu, getSelection, disarm, showToast, pathname],
   );
 
   // Reset au désarmement : Échap ferme aussi la recherche (popover + rects).
@@ -491,12 +406,14 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
     }
   }, [isActive]);
 
-  // Mode recherche : fige le rect de survol de l'inspecteur (les rects de
-  // recherche prennent le relais, avec leur tooltip au survol).
+  // Mode recherche : le survol de l'inspecteur continue (rect + tooltip sur ce que le
+  // clic visera), ses gestes de picking passent à la recherche.
   useEffect(() => {
     setSearchMode(searchOpen);
     return () => setSearchMode(false);
-  }, [searchOpen, setSearchMode]);  // Persistance des commandes (localStorage + POST route). Ignore la valeur initiale
+  }, [searchOpen, setSearchMode]);
+
+  // Persistance des commandes (localStorage + POST route). Ignore la valeur initiale
   // (anti-boucle) via comparaison. Lecture initiale = loadSettings (env/localStorage).
   useEffect(() => {
     const json = JSON.stringify(commands);
@@ -525,53 +442,34 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
   // piloté uniquement par le toggle persisté. Clic droit sur un rectangle → même menu
   // contextuel (copier HTML/rendu/classes/XPath) que le picker normal.
   useEffect(() => {
-    if (!showModuleOverlay) return;
-    setModuleOverlayContextMenuHandler((el, pos, modulePath, getModulesTree) => {
-      if (el instanceof HTMLElement) setContextMenu({ el, x: pos.x, y: pos.y, modulePath, getModulesTree });
-    });
+    if (!showModuleOverlay || !isPrestaShop) return;
+    setModuleOverlayContextMenuHandler(
+      (el, pos, modulePath, getModulesTree) => {
+        if (el instanceof HTMLElement)
+          setContextMenu({
+            el,
+            x: pos.x,
+            y: pos.y,
+            modulePath,
+            getModulesTree,
+          });
+      },
+    );
     const stop = initModuleOverlaySurface();
     return () => {
       setModuleOverlayContextMenuHandler(null);
       stop();
     };
-  }, [showModuleOverlay]);
-
-  const borderColor = isActive ? color : "rgba(255,255,255,0.18)";
-  const buttonStyle: CSSProperties = {
-    position: "fixed",
-    top: 6,
-    right: 6,
-    zIndex: UI_Z,
-    width: 18,
-    height: 18,
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 4,
-    cursor: "pointer",
-    background: isActive ? color : hovered ? borderColor : "rgba(24,24,27,0.82)",
-    border: `1px solid ${borderColor}`,
-    boxShadow: isActive
-      ? `0 0 0 3px ${color}40, 0 2px 8px rgba(0,0,0,0.4)`
-      : "0 2px 8px rgba(0,0,0,0.35)",
-    transition: "background 120ms, box-shadow 120ms, border-color 120ms",
-    padding: 0,
-    backdropFilter: "blur(4px)",
-  };
+  }, [showModuleOverlay, isPrestaShop]);
 
   return (
     <>
-      <button
-        type="button"
-        data-pathpicker-ignore=""
-        onClick={toggle}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        aria-label="renderPicker — pick an element (Alt+click opens VS Code)"
-        style={buttonStyle}
-      >
-        <CrosshairIcon color={isActive ? "#fff" : "rgba(255,255,255,0.85)"} />
-      </button>
+      <PickerToolbar
+        active={isActive}
+        accent={color}
+        onToggle={toggle}
+        label="renderPicker — pick an element (Alt+click opens VS Code)"
+      />
 
       {isActive && (
         <SettingsBar
@@ -582,7 +480,9 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
           commands={commands}
           onChangeCommands={setCommands}
           showModuleOverlay={showModuleOverlay}
-          onChangeShowModuleOverlay={setShowModuleOverlay}
+          onChangeShowModuleOverlay={
+            isPrestaShop ? setShowModuleOverlay : undefined
+          }
           searchOpen={searchOpen}
           onToggleSearch={() => setSearchOpen((o) => !o)}
           onOpenSitePlan={
@@ -605,12 +505,8 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
       {searchOpen && (
         <SearchPopover
           onClose={() => setSearchOpen(false)}
-          onPickElement={(el) => {
-            const route = resolveRoute(pathname, window.location);
-            const enriched = enrichResult(pickResultFromElement(el, route));
-            copy(formatResult(enriched));
-            showToast("Copié ✓");
-          }}
+          pathname={pathname}
+          onCopied={showToast}
           onContextMenuElement={(el, pos) => {
             setContextMenu({ el, x: pos.x, y: pos.y });
           }}
@@ -619,8 +515,11 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
 
       {panelOpen && (
         <DevPanel
+          onConsoleRun={runConsoleExpression}
           size={loadSettings().panel}
-          onSizeChange={(panel) => saveSettings({ ...loadSettings(), panel }, useRoute)}
+          onSizeChange={(panel) =>
+            saveSettings({ ...loadSettings(), panel }, useRoute)
+          }
           onClose={() => {
             setPanelOpen(false);
             savePanelState({ open: false });
@@ -629,7 +528,11 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
       )}
 
       {contextMenu && (
-        <ContextMenu at={contextMenu} onClose={closeContextMenu} items={contextMenuItems} />
+        <ContextMenu
+          at={contextMenu}
+          onClose={closeContextMenu}
+          items={contextMenuItems}
+        />
       )}
 
       {toast && (

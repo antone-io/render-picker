@@ -85,6 +85,7 @@ export function DevRenderPicker() {
 | `Esc` | Cancel |
 | `Alt`+click (picker off) | Open the element's source in your editor (see **Editor** below) |
 | `Ctrl`+click (picker **armed**) | Jump to the usage site |
+| Drag a grip (six dots) | Move a floating surface: the aim button, the bottom bar, the search box. A dashed outline shows the original spot: drop the surface on it to send it back. The inspection panel moves freely by its header (no dashed outline, no snap back). Each position is saved in `localStorage` (`renderPicker.pos.<id>`) and kept inside the window |
 
 ### Right-click menu — "Copier le rendu" (self-contained HTML)
 
@@ -164,19 +165,36 @@ keyboard keys **Confirm** (default `Enter`) and **Cancel** (default `Esc`), plus
 the dropdown; it stays configurable in `render-picker.config.json`. Search opens an element finder: type a tag (`div`), a class (`.card`), a
 CSS selector or a React component name (`Button`, only where the npm annotator runs); partial
 typing autocompletes (`div.` lists the divs, `div.car` matches classes starting with `car`) and
-`Ctrl+Z`/`Ctrl+Y` walk the query history. Results
-group into suggestions (selector + occurrence count); hovering a suggestion (mouse) shows ONLY
-its occurrences as net rects, while keyboard selection keeps every match visible with the
-current occurrence highlighted — the ‹ › arrows (or ↑/↓) cycle WITHIN the active suggestion's
-elements on the page (scroll at each step), the suggestion line itself only changes by mouse
-hover — live rects (follows scroll/resize); the
-inspector's own hover rect is paused while searching. Hovering a search rect then shows the element
-tooltip (component, metrics, dimensions), clicking one copies the enriched snippet (pick),
-right-clicking one opens the context menu; the ‹ › arrow buttons (or ↑/↓, or hovering a row) switch the
-active element, clicking a row refines the query (tag + classes back into the input), `Enter`
-scrolls to it. The
-SettingsBar also hosts a magnifier icon next to the gear (npm package and Chrome extension).
-`Esc` always disarms as a safety net.
+`Ctrl+Z`/`Ctrl+Y` walk the query history. Search is one compact box: the input row holds the
+counter (`3/12`, `0` when nothing matches) and the ‹ › arrows; below it, results group into
+suggestions (selector + occurrence count), shown only when the query matches. `↑`/`↓` move
+from one suggestion to the next (the list scrolls to keep it visible); the counter shows the
+current element of the active suggestion (`1/2` = first of its 2 elements). The ‹ › arrows cycle
+through those elements; `Enter` scrolls to the current one, and each further `Enter` goes to the
+next one (`Shift+Enter`: previous). Only the active suggestion's occurrences are highlighted
+(hovered row with the mouse, otherwise the keyboard selection), the current one net (live
+rects, follows scroll/resize). The inspector's hover rect stays live while searching: it glides to
+the deepest element under the pointer, through the search rects, with its tooltip (component,
+metrics, dimensions). Every click targets that same element. Right-clicking a search rect opens
+the context menu. While search is open, a plain left click on a page element (or on a search
+rect) puts its classes in the query as a selector (`.card.b`, Tailwind tokens escaped; the tag
+name when it has no class): the link or button does not fire, search stays open and `Ctrl+Z`
+restores the previous query. A right click or a click with a modifier outside the search box
+closes it; `Ctrl`/`Alt`+click on a rect still opens the editor. Clicking a suggestion row
+scrolls the page to its element without touching the query; each further click goes to the
+next element of that suggestion. Each row has a `⋯` button on the right (shown on the hovered
+or active row, reachable with `Tab`); it opens an actions menu, and so does a right click on
+the row (at the cursor). The menu targets the current element of that suggestion (its first
+one if the row was not active), makes the row active and highlights the element without
+scrolling: *Copy context* (same block as a pick: route, XPath, CSS, text, source, React
+component), *Copy context of all (N)* (only when the suggestion has several elements, multi
+selection format), *Copy text*, *Copy selector* (the suggestion selector, e.g. `div.card.b`),
+*Copy HTML*, *Copy render*, *Copy classes*, *Copy XPath*, and *Open in editor* (only when the
+element has a source and the npm click-to-source is active; not in the extension). Labels are in
+French in the UI. A copy shows the toast, closes the menu and keeps search open. `Esc` closes
+the menu first, a second `Esc` closes search. The
+SettingsBar also hosts a magnifier icon next to the gear (npm package and browser extension, Chrome and Firefox).
+`Esc` always disarms as a safety net (after closing an open context menu).
 
 Choices are saved to `localStorage` by default. To persist them to a committable
 **`render-picker.config.json`** at the project root, add a dev API route (one line) — changes then
@@ -264,7 +282,9 @@ That's it — open any front-office page, arm the picker (double-tap **Shift**),
 **Ctrl+click** opens its `.tpl` at the right line in your editor. The module auto-injects the script,
 the project root and `RenderPicker.init()`; it is fully inert when `_PS_MODE_DEV_` is off.
 
-Settings menu also has a **"Rectangles modules PrestaShop"** toggle: permanent rectangles over each
+On a PrestaShop page only (detected from the theme's `window.prestashop` object, the module's
+`window.renderPickerAdminDir` or its `rp-module` / `rp@` markers), the settings menu also has a
+**"Rectangles modules PrestaShop"** toggle: permanent rectangles over each
 root module (name + render duration), right-click → **Modules** submenu to copy its name, relative/
 absolute folder path, back-office config URL, or the whole page's module tree as Markdown. Details
 (incl. the extra `PS_ADMIN_DIRNAME` env var for the config-URL link) in

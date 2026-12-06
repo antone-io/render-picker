@@ -5,7 +5,7 @@
 Au plus près de l'usage :
 
 - `src/ui/` : hooks partagés par plusieurs widgets (`use-render-picker.ts`, `use-outside-close.ts`).
-- `src/ui/<widget>/` : hook propre à un widget (`ui/dev-panel/use-drag-resize.ts`).
+- `src/ui/<widget>/` : hook propre à un widget (`ui/dev-panel/use-resize.ts`).
 
 Un hook public est réexporté par l'entrée `src/react.tsx` (ex. `useRenderPicker`).
 
@@ -28,7 +28,7 @@ La directive est ajoutée par le **banner tsup** sur les entrées navigateur (`t
 ## Quand créer un hook
 
 - Logique réutilisée par plusieurs composants (`useOutsideClose` : search + settings-menu).
-- Logique assez lourde (plusieurs `useState` / `useEffect` / listeners) pour alourdir un composant (`useDragResize`).
+- Logique assez lourde (plusieurs `useState` / `useEffect` / listeners) pour alourdir un composant (`useMovable`, `useResize`).
 
 Pas de hook pour une seule ligne de `useState` non réutilisée.
 
@@ -64,7 +64,7 @@ Seulement avec un bénéfice réel (référence stable passée à un enfant ou �
 
 ## Retour
 
-- Objet nommé dès 2+ valeurs hétérogènes (`return { pos, width, height, beginResize, onHeaderPointerDown }` dans `use-drag-resize.ts`).
+- Objet nommé dès 2+ valeurs hétérogènes (`return { width, height, beginResize }` dans `use-resize.ts`).
 - Tuple seulement pour le pattern `[value, setValue]`.
 - `void` pour un hook à effet pur (`useOutsideClose`).
 

@@ -50,8 +50,13 @@ function isDisabled(el: Element): boolean {
   }
 }
 
-/** Élément pickable sous (x, y), en descendant les couches `pointer-events:none`. */
+/**
+ * Élément pickable sous (x, y), en descendant les couches `pointer-events:none`. Source
+ * unique du survol de l'inspecteur et des clics de la recherche. `null` sur l'UI
+ * render-picker (ignorée) ou sans hit-test (`elementFromPoint` absent).
+ */
 export function resolveTarget(x: number, y: number): Element | null {
+  if (typeof document.elementFromPoint !== "function") return null;
   const hit = document.elementFromPoint(x, y);
   if (!hit || shouldIgnore(hit)) return null;
 

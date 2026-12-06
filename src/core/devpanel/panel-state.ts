@@ -1,5 +1,5 @@
 /**
- * État UI persistant du panneau d'inspection (ouvert, onglet, taille, position),
+ * État UI persistant du panneau d'inspection (ouvert, onglet, taille),
  * conservé en `localStorage` pour survivre à un refresh. No-op hors navigateur.
  */
 
@@ -8,8 +8,6 @@ export interface PanelState {
   tab: "console" | "network" | "html";
   width: number;
   height: number;
-  x: number;
-  y: number;
 }
 
 const KEY = "render-picker:devpanel";
@@ -17,10 +15,8 @@ const KEY = "render-picker:devpanel";
 const DEFAULT: PanelState = {
   open: false,
   tab: "console",
-  width: 420,
-  height: 320,
-  x: 80,
-  y: 80,
+  width: 640,
+  height: 480,
 };
 
 export function loadPanelState(): PanelState {

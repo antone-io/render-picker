@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  classQueryOf,
   groupResults,
   pickResultFromElement,
+  searchCounter,
   searchElements,
   toSelector,
+  wrapIndex,
 } from "../../src/core/search/element-search";
 
 afterEach(() => {
@@ -258,5 +261,42 @@ describe("pickResultFromElement", () => {
     expect(result.reactSource).toBeNull();
     expect(result.xpath).toBe('//*[@id="app"]/button');
     expect(typeof result.cssSelector).toBe("string");
+  });
+});
+
+describe("searchCounter / wrapIndex", () => {
+  const group = { key: "div", selector: "div", tag: "div", cls: "", count: 12, indices: [] };
+
+  it("vide si la requête est vide, 0 sans groupe", () => {
+    expect(searchCounter("  ", group, 0)).toBe("");
+    expect(searchCounter("zzz", undefined, 0)).toBe("0");
+  });
+
+  it("occurrence courante sur le total, cyclée dans les deux sens", () => {
+    expect(searchCounter("div", group, 2)).toBe("3/12");
+    expect(searchCounter("div", group, -1)).toBe("12/12");
+    expect(searchCounter("div", group, 12)).toBe("1/12");
+    expect(wrapIndex(-1, 3)).toBe(2);
+    expect(wrapIndex(5, 0)).toBe(0);
+  });
+});
+
+describe("classQueryOf", () => {
+  it("toutes les classes au format sélecteur, échappées comme les suggestions", () => {
+    const el = document.createElement("div");
+    el.className = "card  b md:px-6 w-1/2 [&>p]:mt-2";
+    expect(classQueryOf(el)).toBe(".card.b.md\\:px-6.w-1\\/2.\\[\\&\\>p\\]\\:mt-2");
+    // Requête valide : retrouve l'élément.
+    const tw = document.createElement("div");
+    tw.className = "card md:px-6 w-1/2";
+    document.body.appendChild(tw);
+    expect(document.querySelector(classQueryOf(tw))).toBe(tw);
+  });
+
+  it("sans classe : le tag ; SVG couvert", () => {
+    expect(classQueryOf(document.createElement("section"))).toBe("section");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "icon");
+    expect(classQueryOf(svg)).toBe(".icon");
   });
 });

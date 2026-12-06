@@ -54,3 +54,6 @@ export const plainBtn = {
   fontFamily: "system-ui, sans-serif",
   transition: "background-color 150ms, color 150ms, box-shadow 150ms",
 } as const;
+
+/** Place d'origine du panneau : distance (px) au coin haut-gauche de la fenêtre. */
+export const PANEL_INSET = 80;

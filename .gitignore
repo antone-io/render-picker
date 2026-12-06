@@ -12,3 +12,6 @@ render-picker.config.json
 
 # Archive de l'extension pour le Chrome Web Store (npm run ext:zip)
 *.zip
+
+# Build Firefox de l'extension (npm run ext:build)
+dist-firefox/

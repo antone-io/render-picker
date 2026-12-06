@@ -1,6 +1,6 @@
 /**
  * Crée `extension/render-picker-extension-<version>.zip` depuis `extension/dist/`
- * pour le Chrome Web Store. Exclut les `.map`. `manifest.json` est à la racine.
+ * pour le Chrome Web Store (`--firefox` : `dist-firefox/` pour addons.mozilla.org). Exclut les `.map`. `manifest.json` est à la racine.
  * Écrivain ZIP minimal (deflate via node:zlib), zéro dépendance.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -9,9 +9,11 @@ import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dist = resolve(root, "dist");
+// `--firefox` : archive pour addons.mozilla.org depuis `dist-firefox/`.
+const firefox = process.argv.includes("--firefox");
+const dist = resolve(root, firefox ? "dist-firefox" : "dist");
 const { version } = JSON.parse(readFileSync(resolve(dist, "manifest.json"), "utf8"));
-const outFile = resolve(root, `render-picker-extension-${version}.zip`);
+const outFile = resolve(root, `render-picker-extension-${firefox ? "firefox-" : ""}${version}.zip`);
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);

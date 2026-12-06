@@ -66,7 +66,7 @@ Les noms dupliqués entre dossiers ne posent pas de problème (`ui/tooltip.tsx` 
 
 ## Hooks React
 
-Préfixe `use-`, nom court : `use-render-picker.ts`, `use-outside-close.ts`, `ui/dev-panel/use-drag-resize.ts`. Voir `.claude/rules/react-hooks.md`.
+Préfixe `use-`, nom court : `use-render-picker.ts`, `use-outside-close.ts`, `ui/dev-panel/use-resize.ts`. Voir `.claude/rules/react-hooks.md`.
 
 ---
 
@@ -95,7 +95,7 @@ Emplacement : voir `.claude/rules/test-structure.md`.
 | ----------------- | ------------------------------------- | -------------------------- |
 | Composant React   | kebab-case, court                     | `popover.tsx`, `nav.tsx`   |
 | Widget principal  | nom du dossier                        | `dev-panel/dev-panel.tsx`  |
-| Hook React        | `use-` + nom court                    | `use-drag-resize.ts`       |
+| Hook React        | `use-` + nom court                    | `use-resize.ts`            |
 | Module core       | kebab-case, ce qu'il fait             | `hit-test.ts`, `xpath.ts`  |
 | Types partagés    | `core/types.ts`                       | `types.ts`                 |
 | Constantes        | domaine dans `constants/`             | `theme.ts`, `picker.ts`    |

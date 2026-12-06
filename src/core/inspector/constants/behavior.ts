@@ -66,3 +66,24 @@ const hasPointer = typeof window !== "undefined" && "PointerEvent" in window;
 
 /** Type d'event « down » de référence (pointer si dispo, sinon souris). */
 export const DOWN_TYPE = hasPointer ? "pointerdown" : "mousedown";
+
+/** Distance (px) avant qu'un appui sur une poignée devienne un glisser (un clic reste un clic). */
+export const MOVE_THRESHOLD_PX = 4;
+
+/** Marge (px) gardée entre une surface déplacée et le bord de la fenêtre. */
+export const MOVE_VIEWPORT_MARGIN = 4;
+
+/** Tolérance (px) autour de l'encart d'origine pour y déposer une surface. */
+export const MOVE_HOME_TOLERANCE = 12;
+
+/** Part (0 à 1) de la surface qui doit couvrir l'encart d'origine pour y revenir au lâcher. */
+export const MOVE_HOME_OVERLAP = 0.6;
+
+/** Durée (ms) de l'animation de retour à la place d'origine. */
+export const MOVE_RETURN_MS = 250;
+
+/** Préfixe des clés `localStorage` des positions mémorisées (suivi de l'id de la surface). */
+export const MOVE_STORAGE_PREFIX = "renderPicker.pos.";
+
+/** Durée (ms) des transitions de couleur des contrôles flottants (survol, encart actif). */
+export const CONTROL_TRANSITION_MS = 150;

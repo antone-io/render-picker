@@ -72,6 +72,17 @@ describe("createInspector — interactions", () => {
     expect(document.body.querySelector("[data-pathpicker-ignore]")).toBeNull();
   });
 
+  it("Échap avec un menu contextuel ouvert : ne désarme pas (le menu se ferme seul)", () => {
+    const onCancel = vi.fn();
+    const insp = createInspector({ onPick: () => {}, onCancel, getRoute: () => "/" });
+    insp.activate();
+    CONTEXT_MENU_OPEN.value = true;
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    CONTEXT_MENU_OPEN.value = false;
+    expect(onCancel).not.toHaveBeenCalled();
+    insp.deactivate();
+  });
+
   it("clic simple → onPick avec route/xpath/css/tagName", () => {
     document.body.innerHTML = `<main><button id="b">x</button></main>`;
     const btn = document.getElementById("b")!;
@@ -571,18 +582,50 @@ describe("createInspector — suivi scroll", () => {
     insp.deactivate();
   });
 
-  it("scroll sans survol ou en mode recherche → overlay reste masqué", () => {
+  it("scroll sans survol → overlay reste masqué", () => {
     const insp = createInspector({ onPick: () => {}, onCancel: () => {}, getRoute: () => "/" });
     insp.activate();
     window.dispatchEvent(new Event("scroll"));
     expect(overlay().style.opacity).toBe("0");
     insp.deactivate();
+  });
 
-    const hovered = hoverButton();
-    hovered.insp.setSearchMode(true);
+  it("mode recherche : le survol glisse d'élément en élément et suit le scroll", () => {
+    const { btn, insp, setTop } = hoverButton();
+    insp.setSearchMode(true);
+    // L'entrée en recherche garde le rect sur l'élément survolé.
+    expect(overlay().style.opacity).toBe("1");
+    expect(overlay().style.top).toBe("50px");
+
+    const link = document.createElement("a");
+    btn.parentElement!.appendChild(link);
+    vi.spyOn(link, "getBoundingClientRect").mockImplementation(() => rectAt(200));
+    stubElementFromPoint(link);
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 20, clientY: 210 }));
+    expect(overlay().style.opacity).toBe("1");
+    expect(overlay().style.top).toBe("200px");
+    // Glisse (transition active), pas de saut.
+    expect(overlay().style.transition).not.toBe("none");
+
+    stubElementFromPoint(btn);
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 20, clientY: 60 }));
+    expect(overlay().style.top).toBe("50px");
+    setTop(80);
     window.dispatchEvent(new Event("scroll"));
+    expect(overlay().style.top).toBe("80px");
+    insp.deactivate();
+  });
+
+  it("mode recherche : pointeur sur l'UI render-picker → survol masqué", () => {
+    const { insp } = hoverButton();
+    insp.setSearchMode(true);
+    const ui = document.createElement("div");
+    ui.setAttribute("data-pathpicker-ignore", "");
+    document.body.appendChild(ui);
+    stubElementFromPoint(ui);
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 400, clientY: 400 }));
     expect(overlay().style.opacity).toBe("0");
-    hovered.insp.deactivate();
+    insp.deactivate();
   });
 
   describe("menu contextuel ouvert", () => {

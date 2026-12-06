@@ -1,3 +1,5 @@
+import type { FC } from "react";
+
 import { CHECKBOX_CHECK, MUTED } from "../core/inspector/constants/theme";
 
 /**
@@ -5,11 +7,11 @@ import { CHECKBOX_CHECK, MUTED } from "../core/inspector/constants/theme";
  * publiques).
  */
 
-export function CrosshairIcon({ color }: { color: string }) {
+export function CrosshairIcon({ color, size = 12 }: { color: string; size?: number }) {
   return (
     <svg
-      width="12"
-      height="12"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
@@ -455,3 +457,41 @@ export function CheckIcon() {
     </svg>
   );
 }
+
+/** Poignée de déplacement : 6 points (tracé « grip vertical », trait `currentColor`). */
+export const GripIcon: FC<{ size?: number }> = ({ size = 14 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="9" cy="12" r="1" />
+    <circle cx="9" cy="5" r="1" />
+    <circle cx="9" cy="19" r="1" />
+    <circle cx="15" cy="12" r="1" />
+    <circle cx="15" cy="5" r="1" />
+    <circle cx="15" cy="19" r="1" />
+  </svg>
+);
+
+/** Trois points horizontaux (menu d'actions « ⋯ »), trait `currentColor`. */
+export const MoreIcon: FC<{ size?: number }> = ({ size = 14 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    stroke="none"
+    aria-hidden="true"
+  >
+    <circle cx="5" cy="12" r="1.75" />
+    <circle cx="12" cy="12" r="1.75" />
+    <circle cx="19" cy="12" r="1.75" />
+  </svg>
+);
