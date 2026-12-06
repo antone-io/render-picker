@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/antone-io/render-picker/master/.github/logo.svg" alt="render-picker" width="96" height="96">
+</p>
+
 # render-picker
 
 Dev-only toolkit for **Next.js + React 19** — and **PrestaShop / Smarty (`.tpl`)**: click any element

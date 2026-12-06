@@ -127,7 +127,7 @@ https://github.com/antone-io/render-picker/blob/master/extension/PRIVACY.md
 
 | Visuel | Format | Obligatoire |
 | --- | --- | --- |
-| Icône | 128×128 PNG | Oui (déjà dans le paquet : `icons/128.png`, placeholder) |
+| Icône | 128×128 PNG | Oui (déjà dans le paquet : `icons/128.png`) |
 | Captures d'écran | 1280×800 ou 640×400, PNG ou JPEG, 1 à 5 | Oui, au moins 1 |
 | Image promo (petite) | 440×280 PNG ou JPEG | Oui |
 | Image promo (marquee) | 1400×560 | Non |
@@ -142,4 +142,4 @@ Idées de captures (sur une app Next.js de démo en local) :
 
 Image promo : logo, nom « render-picker » et une accroche courte, par exemple « Click an element. Get its source. ».
 
-> L'icône actuelle est un placeholder généré par `build.mjs`. Un vrai logo est conseillé avant l'envoi.
+> Logo : `extension/icons/icon.svg` (source), PNG 16, 32, 48 et 128 à côté.

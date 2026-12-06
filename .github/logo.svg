@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>render-picker</title>
+  <desc>Un viseur inspecte un bouton : rectangle bleu et marge hachurée.</desc>
+  <defs>
+    <linearGradient id="silver" x1="12" y1="11" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF"/>
+      <stop offset="1" stop-color="#929299"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="15" y1="35" x2="15" y2="47" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F4F6"/>
+      <stop offset="1" stop-color="#B4B4BC"/>
+    </linearGradient>
+    <radialGradient id="spotlight" cx="0" cy="0" r="1" gradientTransform="matrix(-58 0 0 48 61 2)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF" stop-opacity=".34"/>
+      <stop offset=".38" stop-color="#F1F1F6" stop-opacity=".17"/>
+      <stop offset=".76" stop-color="#D9D9E2" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#101012" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hatch" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="3.5" height="3.5" fill="#7C3AED" fill-opacity=".22"/>
+      <rect width="1.3" height="3.5" fill="#A78BFA" fill-opacity=".7"/>
+    </pattern>
+  </defs>
+  <!-- Fond, bordure et spotlight en haut à droite -->
+  <rect x="1" y="1" width="62" height="62" rx="11" fill="#101012" stroke="#49494F" stroke-width="1"/>
+  <rect x="1" y="1" width="62" height="62" rx="11" fill="url(#spotlight)"/>
+  <!-- Texte de la page -->
+  <path d="M15 17H33" stroke="url(#silver)" stroke-width="3.4"/>
+  <path d="M15 24H43" stroke="#5A5A62" stroke-width="2"/>
+  <!-- Bouton : plein, ombre portée, libellé sombre -->
+  <rect x="15" y="37" width="28" height="12" rx="2.5" fill="#000" fill-opacity=".45"/>
+  <rect x="15" y="35" width="28" height="12" rx="2.5" fill="url(#btn)"/>
+  <path d="M22 41H36" stroke="#26262B" stroke-width="2.2"/>
+  <!-- Rectangle d'inspection : marge hachurée + contour bleu -->
+  <path d="M11 31H47V51H11Z M15 35V47H43V35Z" fill="url(#hatch)" fill-rule="evenodd"/>
+  <rect x="11" y="31" width="36" height="20" rx="1" stroke="#3B82F6" stroke-width="1.8"/>
+  <!-- Viseur : croix fine à bouts droits, centre vide -->
+  <g stroke-linecap="butt">
+    <path d="M47 43V48.5M47 53.5V59M39 51H44.5M49.5 51H55" stroke="#101012" stroke-width="3.6"/>
+    <path d="M47 43V48.5M47 53.5V59M39 51H44.5M49.5 51H55" stroke="#F4F4F6" stroke-width="1.6"/>
+    <rect x="46" y="50" width="2" height="2" fill="#F4F4F6"/>
+  </g>
+</svg>

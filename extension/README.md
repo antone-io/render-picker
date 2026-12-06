@@ -1,5 +1,7 @@
 # render-picker — extension Chrome et Firefox (MV3)
 
+<img src="icons/icon.svg" alt="render-picker" width="64" height="64">
+
 Version extension du picker : marche sur n'importe quelle app **Next.js lancée en dev local**,
 sans l'installer dans le projet. Réutilise le moteur maison de `../src`.
 
@@ -80,6 +82,7 @@ src/
     root.tsx        ExtensionRoot (bouton + barre + inspecteur via useRenderPicker)
     options-page.tsx OptionsPage (commandes par défaut)
   storage.ts        adapteur chrome.storage (snapshot sync des commandes)
+icons/              logo : icon.svg (source) + PNG 16, 32, 48, 128 copiés dans dist/
 ```
 
 ## Architecture
@@ -104,4 +107,3 @@ après le chargement, l'extension se démonte dès l'apparition du marqueur.
   (`/_next/static/chunks/*._.js`). Sur du prod minifié → picker générique (route/xpath/css/html).
 - `matches` limité à `localhost` / `127.0.0.1` (modifiable dans `manifest.json`).
 - La CSP de certains sites peut bloquer le script injecté (localhost dev → OK).
-- Icônes `dist/icons/*.png` = placeholders (à remplacer par un vrai logo).
