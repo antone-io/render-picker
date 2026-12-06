@@ -76,6 +76,7 @@
     "release:promote": "npm dist-tag add @antone-io/render-picker@$npm_package_version latest",
     "ext:build": "node extension/build.mjs",
     "ext:watch": "node extension/build.mjs --watch",
+    "ext:zip": "npm run ext:build && node extension/zip.mjs",
     "build:standalone": "node scripts/build-standalone.mjs",
     "standalone:watch": "node scripts/build-standalone.mjs --watch",
     "sync:prestashop": "node scripts/sync-prestashop.mjs"

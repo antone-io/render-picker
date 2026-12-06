@@ -9,3 +9,6 @@ render-picker.config.json
 # Extension empaquetée par Chrome (« Empaqueter l'extension ») : paquet + clé privée
 *.crx
 *.pem
+
+# Archive de l'extension pour le Chrome Web Store (npm run ext:zip)
+*.zip

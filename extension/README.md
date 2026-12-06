@@ -28,6 +28,17 @@ npm run ext:build          # → extension/dist/
 2. **Charger l'extension non empaquetée** → sélectionner `extension/dist/`.
 3. (Optionnel) **page d'options** → régler les commandes par défaut.
 
+## Publication (Chrome Web Store)
+
+```bash
+npm run ext:zip            # build + extension/render-picker-extension-<version>.zip
+```
+
+- Le ZIP contient `extension/dist/` sans les `.map`, `manifest.json` à la racine.
+- Version : celle de `manifest.json` (alignée sur le paquet npm, à monter à la main).
+- Textes du store, justification des permissions, questionnaire « data usage », visuels : [`store-listing.md`](store-listing.md).
+- Politique de confidentialité : [`PRIVACY.md`](PRIVACY.md).
+
 ## Structure des sources
 
 ```
