@@ -14,7 +14,7 @@ It runs automatically on `localhost` and `127.0.0.1` only. On any other tab, it 
 
 ## What the extension stores
 
-- Your settings (keyboard commands) in `chrome.storage.sync`. Chrome may sync them across your own browsers if Chrome sync is on.
+- Your settings (keyboard commands) in the browser's extension sync storage. Chrome or Firefox may sync them across your own browsers if sync is on.
 - Some UI state (panel position and size) in the page's `localStorage`.
 
 ## What leaves your machine

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "render-picker",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Pick any element on a local dev page to copy its route, XPath, CSS selector, React component, source file:line or raw HTML.",
   "icons": {
     "16": "icons/16.png",

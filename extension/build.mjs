@@ -69,15 +69,25 @@ function firefoxManifest(chrome) {
 
 function writeFirefox() {
   cpSync(out, outFirefox, { recursive: true });
-  const chrome = JSON.parse(readFileSync(resolve(root, "manifest.json"), "utf8"));
+  const chrome = chromeManifest();
   writeFileSync(
     resolve(outFirefox, "manifest.json"),
     `${JSON.stringify(firefoxManifest(chrome), null, 2)}\n`,
   );
 }
 
+/**
+ * Manifest source avec la version de `package.json` : une seule version à monter
+ * (`npm version`), l'extension suit le paquet npm.
+ */
+function chromeManifest() {
+  const manifest = JSON.parse(readFileSync(resolve(root, "manifest.json"), "utf8"));
+  const pkg = JSON.parse(readFileSync(resolve(root, "../package.json"), "utf8"));
+  return { ...manifest, version: pkg.version };
+}
+
 function writeAssets() {
-  writeFileSync(resolve(out, "manifest.json"), readFileSync(resolve(root, "manifest.json")));
+  writeFileSync(resolve(out, "manifest.json"), `${JSON.stringify(chromeManifest(), null, 2)}\n`);
   writeFileSync(resolve(out, "options.html"), OPTIONS_HTML);
   // Logo : `icons/*.png` rendus depuis `icons/icon.svg` (même dessin que `.github/logo.svg`).
   cpSync(resolve(root, "icons"), resolve(out, "icons"), { recursive: true });

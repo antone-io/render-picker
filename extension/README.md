@@ -51,7 +51,7 @@ npm run ext:zip            # build + extension/render-picker-extension-<version>
 ```
 
 - Le ZIP contient `extension/dist/` sans les `.map`, `manifest.json` à la racine.
-- Version : celle de `manifest.json` (alignée sur le paquet npm, à monter à la main).
+- Version : celle de `package.json`, recopiée dans le manifest au build (rien à monter à la main).
 - Textes du store, justification des permissions, questionnaire « data usage », visuels : [`store-listing.md`](store-listing.md).
 - Politique de confidentialité : [`PRIVACY.md`](PRIVACY.md).
 
@@ -66,6 +66,8 @@ npm run ext:zip:firefox    # build + extension/render-picker-extension-firefox-<
 - Firefox 140 minimum (142 sur Android).
 - Les scripts sont bundlés et minifiés : AMO demande les **sources** (archive du repo) et la
   commande de build (`npm ci && npm run ext:build`).
+- Textes de la fiche, notes pour les relecteurs : [`store-listing-firefox.md`](store-listing-firefox.md).
+- Instructions de build pour les relecteurs (en anglais) : [`BUILD.md`](BUILD.md).
 - `npx web-ext lint --source-dir extension/dist-firefox` : 0 erreur. Les avertissements
   `innerHTML` viennent de React et du formatage HTML (parsing inerte dans un `<template>`).
 
