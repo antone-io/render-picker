@@ -6,9 +6,7 @@
 
 Give your AI agent the exact context of a UI element, in one click.
 
-<p align="center">
-  <img src=".github/demo.webp" alt="render-picker demo" width="720">
-</p>
+https://github.com/user-attachments/assets/ad16707d-8fa1-4403-b77f-091574d23f93
 
 ## Why
 
