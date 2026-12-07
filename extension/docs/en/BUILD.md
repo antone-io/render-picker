@@ -1,5 +1,7 @@
 # Building the Firefox add-on from source
 
+[Français](../fr/BUILD.md) · **English**
+
 These steps create an exact copy of the files in the submitted package
 (`render-picker-extension-firefox-<version>.zip`).
 

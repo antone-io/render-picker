@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 import { UI_Z } from "../core/inspector/constants/picker";
 import { BTN_SHADOW, SOLID_BG } from "../core/inspector/constants/theme";
+import { useUiHost } from "./ui-root";
 
 /**
  * Tooltip React (port de `renderflow/src/components/ui/feedback/tooltip.tsx`) en
@@ -79,6 +80,7 @@ function computeTopPosition({
 const CARD_BG = `linear-gradient(rgba(255,255,255,0.06), rgba(255,255,255,0)), ${SOLID_BG}`;
 
 export const Tooltip: FC<TooltipProps> = ({ children, content, side = "top" }) => {
+  const host = useUiHost();
   const [mounted, setMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [position, setPosition] = useState<TooltipPosition>({ top: 0, left: 0, align: "center" });
@@ -108,7 +110,7 @@ export const Tooltip: FC<TooltipProps> = ({ children, content, side = "top" }) =
     const result = computeTopPosition({
       triggerRect,
       tooltipWidth: tooltipRect.width,
-      viewportWidth: window.innerWidth,
+      viewportWidth: host.win.innerWidth,
     });
     setPosition({ top: result.top, left: result.left, align: result.align });
     setArrowOffsetPx(result.arrowOffsetPx);
@@ -179,7 +181,7 @@ export const Tooltip: FC<TooltipProps> = ({ children, content, side = "top" }) =
               {content}
             </div>
           </div>,
-          document.body,
+          host.doc.body,
         )}
     </>
   );

@@ -5,7 +5,9 @@ import {
   useRef,
   useState,
   type FC,
+  type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { formatResult, formatResults } from "./core/format";
 import { resolveRoute } from "./core/route";
@@ -53,6 +55,7 @@ import { PickerToolbar } from "./ui/picker-toolbar";
 import { SettingsBar } from "./ui/settings-bar";
 import { elementMenuItems } from "./ui/element-menu-items";
 import { SitePlan } from "./ui/site-plan/site-plan";
+import { pageToUi, UiRootContext } from "./ui/ui-root";
 import { useRenderPicker } from "./ui/use-render-picker";
 
 export type { PickResult } from "./core/types";
@@ -91,6 +94,13 @@ export interface RenderPickerButtonProps {
    * console (poll GET + `saveSettings` tentent sinon la route à chaque sync). Défaut : `true`.
    */
   useRoute?: boolean;
+  /**
+   * Élément où monter l'interface (barre du bas, inspecteur, menu, recherche, toast), hors de la barre
+   * d'outils. Picker dans une iframe de même origine : passer un élément de la page parente
+   * (`window.parent.document.body`) ; le survol et le choix restent dans l'iframe, l'interface en sort.
+   * Défaut : le `body` du document du picker.
+   */
+  uiRoot?: HTMLElement | null;
 }
 
 /**
@@ -106,7 +116,10 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
   multi,
   color = ACCENT,
   useRoute = true,
+  uiRoot = null,
 }) => {
+  /** Fenêtre de l'interface : celle de `uiRoot` (page parente), sinon celle du picker. */
+  const uiWindow = () => uiRoot?.ownerDocument.defaultView ?? window;
   const [toast, setToast] = useState<string | null>(null);
   const [hasSelection, setHasSelection] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -232,8 +245,7 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
           const moduleCtx = resolveModuleContextFor(el);
           setContextMenu({
             el,
-            x: pos.x,
-            y: pos.y,
+            ...pageToUi(pos.x, pos.y, uiWindow()),
             modulePath: moduleCtx?.modulePath,
             getModulesTree: moduleCtx?.getModulesTree,
           });
@@ -448,8 +460,7 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
         if (el instanceof HTMLElement)
           setContextMenu({
             el,
-            x: pos.x,
-            y: pos.y,
+            ...pageToUi(pos.x, pos.y, uiWindow()),
             modulePath,
             getModulesTree,
           });
@@ -462,14 +473,19 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
     };
   }, [showModuleOverlay, isPrestaShop]);
 
+  // Interface hors de la barre d'outils : dans `uiRoot` s'il est donné (portail, même d'un document à l'autre).
+  const mount = (ui: ReactNode) => (uiRoot ? createPortal(ui, uiRoot) : ui);
+
   return (
-    <>
+    <UiRootContext.Provider value={uiRoot}>
       <PickerToolbar
         active={isActive}
         accent={color}
         onToggle={toggle}
         label="renderPicker — pick an element (Alt+click opens VS Code)"
       />
+      {mount(
+        <>
 
       {isActive && (
         <SettingsBar
@@ -508,7 +524,7 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
           pathname={pathname}
           onCopied={showToast}
           onContextMenuElement={(el, pos) => {
-            setContextMenu({ el, x: pos.x, y: pos.y });
+            setContextMenu({ el, ...pageToUi(pos.x, pos.y, uiWindow()) });
           }}
         />
       )}
@@ -566,6 +582,8 @@ export const RenderPickerButton: FC<RenderPickerButtonProps> = ({
           onCopied={showToast}
         />
       )}
-    </>
+        </>,
+      )}
+    </UiRootContext.Provider>
   );
 };

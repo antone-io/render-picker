@@ -15,6 +15,7 @@ import { elementText, formatHtml } from "../../core/format";
 import { serializeWithComputedStyles } from "../../core/computed-html";
 import { getXPath } from "../../core/inspector/xpath";
 import { ContextMenu } from "../context-menu";
+import { isElementNode, listenDocs, pageToUi, useUiHost } from "../ui-root";
 import { TreeNode } from "./tree-node";
 
 const writeClip = (t: string) => {
@@ -27,6 +28,7 @@ const writeClip = (t: string) => {
  * sélectionne au clic, se met à jour via `MutationObserver`. Exclut l'UI render-picker.
  */
 export const HtmlTree: FC = () => {
+  const host = useUiHost();
   const [, force] = useReducer((n: number) => n + 1, 0);
   const [expanded, setExpanded] = useState<Set<Element>>(() =>
     typeof document !== "undefined" && document.documentElement
@@ -130,18 +132,21 @@ export const HtmlTree: FC = () => {
       // onglets, resize, scrollbar) OU dans le menu contextuel.
       const keep = path.some(
         (n) =>
-          n instanceof Element &&
-          (n.hasAttribute?.("data-rp-tree-row") ||
-            n.hasAttribute?.("data-rp-devpanel") ||
-            n.hasAttribute?.("data-rp-contextmenu")),
+          isElementNode(n) &&
+          (n.hasAttribute("data-rp-tree-row") ||
+            n.hasAttribute("data-rp-devpanel") ||
+            n.hasAttribute("data-rp-contextmenu")),
       );
       if (keep) return;
       setSelected(null);
       setRevealed(null);
       highlightRef.current?.clear();
     };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
+    const docs = listenDocs(host);
+    for (const d of docs) d.addEventListener("pointerdown", onDown, true);
+    return () => {
+      for (const d of docs) d.removeEventListener("pointerdown", onDown, true);
+    };
   }, []);
 
   // Scrolle la ligne « focus » (révélée par inspect, sinon sélectionnée) dans la vue :
@@ -226,7 +231,7 @@ export const HtmlTree: FC = () => {
     // Clic droit sur la page (mode HTML) → ouvre le menu de l'arbre au curseur.
     const unsubCtx = onContextMenuRequest((el, x, y) => {
       if (!document.body?.contains(el) || isElementSkippable(el)) return;
-      setMenu({ el, x, y });
+      setMenu({ el, ...pageToUi(x, y, host.win) });
     });
     return () => {
       setTreeSelectMode(false);

@@ -14,6 +14,7 @@ import {
   type SitePlan as SitePlanData,
 } from "../../core/source/site-plan";
 import { CopyIcon, GitBranchIcon } from "../icons";
+import { useUiHost } from "../ui-root";
 import { PlanRow } from "./plan-row";
 import { TreeNode } from "./tree-node";
 
@@ -66,6 +67,7 @@ const sectionTitle = {
  * Markdown ou de l'arbre. Filtre par page, URL ou module. Échap ou clic sur le fond ferme.
  */
 export const SitePlan: FC<SitePlanProps> = ({ indexUrl, onClose, onCopied }) => {
+  const host = useUiHost();
   const [state, setState] = useState<LoadState>({ status: "loading", done: 0, total: 0 });
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("list");
@@ -90,8 +92,9 @@ export const SitePlan: FC<SitePlanProps> = ({ indexUrl, onClose, onCopied }) => 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const win = host.win;
+    win.addEventListener("keydown", onKey);
+    return () => win.removeEventListener("keydown", onKey);
   }, [onClose]);
 
   const filtered = useMemo(() => {
@@ -245,6 +248,6 @@ export const SitePlan: FC<SitePlanProps> = ({ indexUrl, onClose, onCopied }) => 
         </div>
       </div>
     </div>,
-    document.body,
+    host.doc.body,
   );
 };

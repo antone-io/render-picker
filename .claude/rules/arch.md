@@ -88,7 +88,7 @@ Toute modification de code se termine par ces vérifications. **Aucune exception
 2. **`npm test`** — tous les tests passent. Nouvelle logique → test du cas nominal.
 3. **`npm run ext:build`** — si `extension/` ou du code partagé consommé par l'extension a changé.
 4. **`index.md` des tests** — mettre à jour l'`index.md` du dossier de tests concerné (voir `.claude/rules/test-structure.md`).
-5. **`README.md`** (et `extension/README.md`) — si l'API publique, une option, un geste ou un raccourci change.
+5. **`README.md`** (et `extension/docs/fr/README.md`, `extension/docs/en/README.md`) — si l'API publique, une option, un geste ou un raccourci change.
 
 ```bash
 npm run typecheck

@@ -16,6 +16,7 @@ import {
   MOVE_THRESHOLD_PX,
   MOVE_VIEWPORT_MARGIN,
 } from "../core/inspector/constants/behavior";
+import { useUiHost } from "./ui-root";
 import {
   clampOffset,
   clearOffset,
@@ -60,8 +61,9 @@ export interface Movable {
   moved: boolean;
 }
 
-function viewport(): Size {
-  return { width: window.innerWidth, height: window.innerHeight };
+/** Taille de la fenêtre de l'interface (page parente quand le picker est dans une iframe). */
+function viewport(win: Window): Size {
+  return { width: win.innerWidth, height: win.innerHeight };
 }
 
 /** Place d'origine = rect actuel moins le décalage appliqué. */
@@ -88,6 +90,7 @@ export function useMovable(
   { returnHome = true }: MovableOptions = {},
 ): Movable {
   const ref = useRef<HTMLDivElement>(null);
+  const host = useUiHost();
   const [offset, setOffset] = useState<Point>(
     () => loadOffset(id) ?? ZERO_OFFSET,
   );
@@ -118,12 +121,13 @@ export function useMovable(
       if (isZeroOffset(current) || stopRef.current) return;
       const h = homeOf(ref.current, current);
       if (!h) return;
-      const next = clampOffset(current, h, viewport(), MOVE_VIEWPORT_MARGIN);
+      const next = clampOffset(current, h, viewport(host.win), MOVE_VIEWPORT_MARGIN);
       if (next.x !== current.x || next.y !== current.y) apply(next);
     };
     fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    const win = host.win;
+    win.addEventListener("resize", fit);
+    return () => win.removeEventListener("resize", fit);
   }, []);
 
   // Démontage en plein geste ou pendant le retour : tout est retiré.
@@ -144,7 +148,8 @@ export function useMovable(
       const handle = e.currentTarget;
       const pointerId = e.pointerId;
       const start = { x: e.clientX, y: e.clientY };
-      const prevUserSelect = document.body.style.userSelect;
+      const win = host.win;
+      const prevUserSelect = host.doc.body.style.userSelect;
       let dragging = false;
       let over = false;
       let last = from;
@@ -162,7 +167,7 @@ export function useMovable(
           } catch {
             // pointeur déjà relâché / API absente
           }
-          document.body.style.userSelect = "none";
+          host.doc.body.style.userSelect = "none";
           cancelReturn();
           setHome(h);
         }
@@ -170,7 +175,7 @@ export function useMovable(
         last = clampOffset(
           { x: from.x + p.x - start.x, y: from.y + p.y - start.y },
           h,
-          viewport(),
+          viewport(host.win),
           MOVE_VIEWPORT_MARGIN,
         );
         over =
@@ -186,9 +191,9 @@ export function useMovable(
       };
 
       const stop = () => {
-        window.removeEventListener("pointermove", move, true);
-        window.removeEventListener("pointerup", end, true);
-        window.removeEventListener("pointercancel", end, true);
+        win.removeEventListener("pointermove", move, true);
+        win.removeEventListener("pointerup", end, true);
+        win.removeEventListener("pointercancel", end, true);
         stopRef.current = null;
         if (!dragging) return;
         try {
@@ -196,7 +201,7 @@ export function useMovable(
         } catch {
           // déjà relâché
         }
-        document.body.style.userSelect = prevUserSelect;
+        host.doc.body.style.userSelect = prevUserSelect;
         setHome(null);
         setOverHome(false);
       };
@@ -221,9 +226,9 @@ export function useMovable(
         apply(ZERO_OFFSET);
       }
 
-      window.addEventListener("pointermove", move, true);
-      window.addEventListener("pointerup", end, true);
-      window.addEventListener("pointercancel", end, true);
+      win.addEventListener("pointermove", move, true);
+      win.addEventListener("pointerup", end, true);
+      win.addEventListener("pointercancel", end, true);
       stopRef.current = stop;
     },
     [id, returnHome],

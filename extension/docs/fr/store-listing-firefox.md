@@ -1,5 +1,7 @@
 # Fiche Firefox Add-ons (addons.mozilla.org)
 
+**Français** · [English](../en/store-listing-firefox.md)
+
 > Textes à coller dans le Developer Hub de Mozilla. Le contenu de la fiche est en anglais.
 > Paquet à envoyer : `npm run ext:zip:firefox` → `extension/render-picker-extension-firefox-<version>.zip`.
 > Fiche Chrome : [`store-listing.md`](store-listing.md).
@@ -89,7 +91,7 @@ The 5 innerHTML warnings are not user-facing injection:
   Nothing is rendered or executed.
 No eval, no remote code. No account needed: open any web page and click the toolbar icon.
 
-Build from source: see extension/BUILD.md in the source archive.
+Build from source: see extension/docs/en/BUILD.md in the source archive.
   1. npm ci
   2. npm run ext:build
 Requirements: Node.js 20+ and npm 10+ (tested on Linux with Node 26.13.1, npm 12.2.3).
@@ -99,4 +101,4 @@ Output: extension/dist-firefox/ (same files as the uploaded package, without *.m
 ## Privacy policy
 
 > AMO demande le texte lui-même (cocher « This add-on has a privacy policy »). Coller le contenu
-> de [`PRIVACY.md`](PRIVACY.md) sans le titre.
+> de [`PRIVACY.md`](../en/PRIVACY.md) sans le titre.

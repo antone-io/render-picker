@@ -1,5 +1,7 @@
 # render-picker extension: privacy policy
 
+[Français](../fr/PRIVACY.md) · **English**
+
 Last updated: 2026-12-06
 
 render-picker is a developer tool. It helps you inspect pages of a web app that runs on your own machine.

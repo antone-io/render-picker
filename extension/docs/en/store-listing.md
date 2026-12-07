@@ -1,21 +1,23 @@
-# Fiche Chrome Web Store
+# Chrome Web Store listing
 
-> Textes à coller dans le tableau de bord développeur. Le contenu du store est en anglais.
-> Paquet à envoyer : `npm run ext:zip` → `extension/render-picker-extension-<version>.zip`.
+[Français](../fr/store-listing.md) · **English**
 
-## Nom
+> Texts to paste in the developer dashboard. The store content is in English.
+> Package to upload: `npm run ext:zip` → `extension/render-picker-extension-<version>.zip`.
+
+## Name
 
 ```
 render-picker
 ```
 
-## Résumé court (manifest `description`, 132 caractères max)
+## Short summary (manifest `description`, 132 characters max)
 
 ```
 Pick any element on a local dev page to copy its route, XPath, CSS selector, React component, source file:line or raw HTML.
 ```
 
-## Description détaillée
+## Detailed description
 
 ```
 render-picker is an element picker for web developers. Hover any element of your local dev app, click it, and get a ready-to-paste reference: page route, XPath, CSS selector, React component name and source file:line.
@@ -41,11 +43,11 @@ Privacy: everything stays on your machine. No analytics, no tracking, no remote 
 Open source (MIT): https://github.com/antone-io/render-picker
 ```
 
-## Catégorie proposée
+## Suggested category
 
 `Developer Tools`
 
-## Langue
+## Language
 
 `English`
 
@@ -55,7 +57,7 @@ Open source (MIT): https://github.com/antone-io/render-picker
 Inspect elements of a web page under development and copy a precise reference to them (route, XPath, CSS selector, React component and source location, HTML) for debugging and for coding tools.
 ```
 
-## Justification des permissions
+## Permission justifications
 
 ### `storage`
 
@@ -75,71 +77,77 @@ When the user clicks the toolbar icon on a tab outside localhost, activeTab gran
 Used with activeTab to inject the extension's own content script (content.js, shipped in the package) into the current tab when the user clicks the toolbar icon and the script is not already present.
 ```
 
-### Host permission `http://localhost/*` et `https://localhost/*`
+### Host permission `http://localhost/*` and `https://localhost/*`
 
 ```
 The picker is a tool for local development. It runs automatically on apps served from localhost (HTTP or HTTPS dev servers) to read the page DOM and show the overlay. No data leaves the machine.
 ```
 
-### Host permission `http://127.0.0.1/*` et `https://127.0.0.1/*`
+### Host permission `http://127.0.0.1/*` and `https://127.0.0.1/*`
 
 ```
 Same purpose as localhost: many dev servers are served on 127.0.0.1, over HTTP or HTTPS. The extension reads the page DOM locally to show the overlay. No data leaves the machine.
 ```
 
-### Code distant
+### Remote code
 
-Réponse : **No, I am not using remote code.**
+Answer: **No, I am not using remote code.**
 
 ```
 All JavaScript is bundled in the package. The extension does not load or evaluate any external script.
 ```
 
-## Questionnaire « Data usage »
+## "Data usage" form
 
-Types de données collectées : **ne rien cocher**. L'extension lit le contenu de la page, mais en local : rien n'est transmis hors de la machine.
+Collected data types: **check nothing**. The extension reads the page content, but locally: nothing leaves the machine.
 
-| Type de donnée | Coché | Pourquoi |
+| Data type | Checked | Why |
 | --- | --- | --- |
-| Personally identifiable information | Non | Aucune donnée personnelle lue ni envoyée |
-| Health information | Non | Aucune |
-| Financial and payment information | Non | Aucune |
-| Authentication information | Non | Aucune |
-| Personal communications | Non | Aucune |
-| Location | Non | Aucune |
-| Web history | Non | Pas d'historique lu |
-| User activity | Non | Clics traités en local, jamais enregistrés ni envoyés |
-| Website content | Non | Lu en local pour l'inspection, jamais transmis |
+| Personally identifiable information | No | No personal data read or sent |
+| Health information | No | None |
+| Financial and payment information | No | None |
+| Authentication information | No | None |
+| Personal communications | No | None |
+| Location | No | None |
+| Web history | No | No history read |
+| User activity | No | Clicks handled locally, never saved or sent |
+| Website content | No | Read locally for inspection, never sent |
 
-Certifications à cocher (les trois) :
+Certifications to check (all three):
 
 - I do not sell or transfer user data to third parties, outside of the approved use cases.
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
 - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 
-## URL de la politique de confidentialité
+## Privacy policy URL
 
 ```
-https://github.com/antone-io/render-picker/blob/master/extension/PRIVACY.md
+https://github.com/antone-io/render-picker/blob/master/extension/docs/en/PRIVACY.md
 ```
 
-## Visuels à fournir
+## Visuals to provide
 
-| Visuel | Format | Obligatoire |
+| Visual | Format | Required |
 | --- | --- | --- |
-| Icône | 128×128 PNG | Oui (déjà dans le paquet : `icons/128.png`) |
-| Captures d'écran | 1280×800 ou 640×400, PNG ou JPEG, 1 à 5 | Oui, au moins 1 |
-| Image promo (petite) | 440×280 PNG ou JPEG | Oui |
-| Image promo (marquee) | 1400×560 | Non |
+| Icon | 128×128 PNG | Yes (already in the package: `icons/128.png`) |
+| Screenshots | 1280×800 or 640×400, PNG or JPEG, 1 to 5 | Yes, at least 1 |
+| Small promo tile | 440×280 PNG or JPEG | Yes |
+| Marquee promo tile | 1400×560 | No |
 
-Idées de captures (sur une app Next.js de démo en local) :
+Screenshot ideas (on a local Next.js demo app):
 
-1. **Survol** : overlay et tooltip des classes sur une carte de la page.
-2. **Clic** : texte copié (route, XPath, CSS, composant, `fichier:ligne`) collé dans un éditeur ou un agent IA.
-3. **Menu contextuel** : clic droit, options de copie du HTML.
-4. **Panneau d'inspection** (Ctrl+I) : arbre HTML, onglet Network avec une requête dépliée.
-5. **Recherche** (Ctrl+F F) : résultats surlignés dans la page.
+1. **Hover**: overlay and class tooltip on a card of the page.
+2. **Click**: copied text (route, XPath, CSS, component, `file:line`) pasted in an editor or an AI agent.
+3. **Context menu**: right click, HTML copy options.
+4. **Inspection panel** (Ctrl+I): HTML tree, Network tab with an expanded request.
+5. **Search** (Ctrl+F F): results highlighted in the page.
 
-Image promo : logo, nom « render-picker » et une accroche courte, par exemple « Click an element. Get its source. ».
+Promo tile: logo, the name "render-picker" and a short tagline, for example "Click an element. Get its source.".
 
-> Logo : `extension/icons/icon.svg` (source), PNG 16, 32, 48 et 128 à côté.
+Ready screenshots (1280×800) in [`extension/screenshots/`](../../screenshots/) :
+
+| File | Content |
+| --- | --- |
+| `1-hover.png` | Hover: overlay (padding, gap, margin) and class tooltip on the hero |
+
+> Logo: `extension/icons/icon.svg` (source), PNG 16, 32, 48 and 128 next to it.

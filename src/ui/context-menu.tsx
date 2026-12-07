@@ -18,6 +18,7 @@ import {
 } from "../core/inspector/constants/theme";
 import { ChevronIcon, InfoIcon } from "./icons";
 import { Tooltip } from "./tooltip";
+import { isElementNode, listenDocs, useUiHost } from "./ui-root";
 
 export interface ContextMenuSubItem {
   label: string;
@@ -98,6 +99,7 @@ export const ContextMenu: FC<ContextMenuProps> = ({
   items,
   attr,
 }) => {
+  const host = useUiHost();
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -192,7 +194,7 @@ export const ContextMenu: FC<ContextMenuProps> = ({
     const onDown = (e: Event) => {
       const path = e.composedPath?.() ?? [];
       const inside = path.some(
-        (n) => n instanceof Element && n.hasAttribute?.("data-rp-contextmenu"),
+        (n) => isElementNode(n) && n.hasAttribute("data-rp-contextmenu"),
       );
       if (inside) return;
       if ("button" in e && (e as MouseEvent).button === 2) return;
@@ -201,7 +203,7 @@ export const ContextMenu: FC<ContextMenuProps> = ({
     const onCtx = (e: MouseEvent) => {
       const path = e.composedPath?.() ?? [];
       const inside = path.some(
-        (n) => n instanceof Element && n.hasAttribute?.("data-rp-contextmenu"),
+        (n) => isElementNode(n) && n.hasAttribute("data-rp-contextmenu"),
       );
       if (inside) return;
       // Laisse le dispatch se terminer (nos handlers preventDefault) avant de
@@ -216,13 +218,20 @@ export const ContextMenu: FC<ContextMenuProps> = ({
         onCloseRef.current();
       }
     };
-    document.addEventListener("pointerdown", onDown, true);
-    document.addEventListener("contextmenu", onCtx, true);
-    window.addEventListener("keydown", onKey, true);
+    // Clic hors : dans la page inspectée et dans le document de l'interface (iframe → page parente).
+    const docs = listenDocs(host);
+    const wins = new Set(docs.map((d) => d.defaultView ?? window));
+    for (const d of docs) {
+      d.addEventListener("pointerdown", onDown, true);
+      d.addEventListener("contextmenu", onCtx, true);
+    }
+    for (const w of wins) w.addEventListener("keydown", onKey, true);
     return () => {
-      document.removeEventListener("pointerdown", onDown, true);
-      document.removeEventListener("contextmenu", onCtx, true);
-      window.removeEventListener("keydown", onKey, true);
+      for (const d of docs) {
+        d.removeEventListener("pointerdown", onDown, true);
+        d.removeEventListener("contextmenu", onCtx, true);
+      }
+      for (const w of wins) w.removeEventListener("keydown", onKey, true);
     };
   }, [at]);
 
@@ -230,8 +239,8 @@ export const ContextMenu: FC<ContextMenuProps> = ({
 
   const extra = attr ? { [attr]: "" } : {};
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = host.win.innerWidth;
+  const vh = host.win.innerHeight;
   // Clamp viewport sur la position d'ouverture seulement : ensuite le menu
   // suit l'élément, même s'il sort de l'écran avec lui.
   const { dx, dy } = shift?.at === at ? shift : { dx: 0, dy: 0 };
@@ -431,6 +440,6 @@ export const ContextMenu: FC<ContextMenuProps> = ({
         </div>
       ))}
     </div>,
-    document.body,
+    host.doc.body,
   );
 };

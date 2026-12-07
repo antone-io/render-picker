@@ -6,6 +6,7 @@ import {
   HOVER_BG,
   SECONDARY_BORDER,
 } from "../core/inspector/constants/theme";
+import { listenDocs, useUiHost } from "./ui-root";
 
 // Variante « blue » reprise du Button renderflow : bg blue-500/15, texte blue-400,
 // bordure blue-500/30. Signale un dropdown dont la valeur n'est pas le défaut.
@@ -46,6 +47,7 @@ export function Select<T extends string>({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const current = options.find((o) => o.value === value);
+  const host = useUiHost();
 
   useEffect(() => {
     if (!open) return;
@@ -54,8 +56,11 @@ export function Select<T extends string>({
       const path = e.composedPath?.() ?? [];
       if (ref.current && !path.includes(ref.current)) setOpen(false);
     };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
+    const docs = listenDocs(host);
+    for (const d of docs) d.addEventListener("pointerdown", onDown, true);
+    return () => {
+      for (const d of docs) d.removeEventListener("pointerdown", onDown, true);
+    };
   }, [open]);
 
   return (
